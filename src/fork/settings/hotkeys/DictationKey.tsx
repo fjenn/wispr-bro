@@ -11,15 +11,21 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { commands as forkCommands } from "../../bindings";
 import { FORK_NAMESPACE } from "../../i18n";
 import { Button, SettingRow } from "../../ui";
 import { useForkSettings } from "../useForkSettings";
-import { useKeyRecorder } from "./Capture";
+import {
+  CompositorCliCopy,
+  useKeyRecorder,
+  useLinuxShortcutsStatus,
+} from "./Capture";
 import { ChordKeys } from "./ChordKeys";
 import {
   chordLabel,
   dictationKeyBindings,
   dictationKeyConflict,
+  isLinuxPlatform,
   triggerChord,
 } from "./model";
 
@@ -110,6 +116,14 @@ export function KeyCapture({
 }) {
   const { t } = useTranslation(FORK_NAMESPACE);
   const { settings, setSetting } = useForkSettings();
+  const linux = isLinuxPlatform();
+  const linuxStatus = useLinuxShortcutsStatus();
+  const compositorCliMode =
+    linux &&
+    (settings?.shortcuts_mode === "compositor_cli" ||
+      linuxStatus?.active_backend === "compositor_cli");
+  const recordingEnabled =
+    !compositorCliMode && (!linux || settings?.shortcuts_mode !== undefined);
   const [live, setLive] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
   // The keys of a refused press stay drawn beside the reason (owner report
@@ -118,11 +132,13 @@ export function KeyCapture({
   const [problem, setProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const recorderRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    cancelRef.current?.focus();
+    recorderRef.current?.focus();
   }, []);
   const { ready, error } = useKeyRecorder({
     actionId: "dictate",
+    enabled: recordingEnabled,
     onLive: setLive,
     onChord: (chord) => {
       if (saving) return;
@@ -174,9 +190,24 @@ export function KeyCapture({
         return;
       }
     }
+    if (linux) {
+      void forkCommands
+        .forkRebindLinuxShortcuts("dictate", picked, false)
+        .catch(() => undefined);
+    }
     setSaving(false);
     onClose(true);
   };
+
+  if (compositorCliMode) {
+    return (
+      <CompositorCliCopy
+        actionId="dictate"
+        compositor={linuxStatus?.compositor ?? "linux"}
+        onClose={() => onClose(false)}
+      />
+    );
+  }
 
   const shown = live || picked || refused || current || "";
   const message = error ? t(`settingsModal.hotkeys.capture.${error}`) : problem;
@@ -198,8 +229,12 @@ export function KeyCapture({
         )}
       </p>
       <div
+        ref={recorderRef}
         className="flex h-14 items-center justify-center rounded-(--wb-radius-sm) border border-(--wb-accent) bg-(--wb-surface) outline-1 -outline-offset-1 outline-(--wb-accent) outline-solid"
-        aria-hidden="true"
+        tabIndex={0}
+        role="group"
+        aria-label={t("settingsModal.hotkeys.key.prompt")}
+        data-key-recorder-field
         data-testid="wb-dictation-key-field"
         data-live={live || undefined}
       >

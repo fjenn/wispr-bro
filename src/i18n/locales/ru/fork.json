@@ -420,7 +420,24 @@
         "cancel": "Отменить",
         "close": "Назад",
         "secure": "Пока активен защищённый ввод, записать сочетание нельзя. Выйдите из поля пароля или выключите защищённый ввод с клавиатуры, затем попробуйте ещё раз.",
-        "failed": "Не удалось начать запись сочетания. Проверьте разрешение универсального доступа и попробуйте ещё раз."
+        "failed": "Не удалось начать запись сочетания. Проверьте разрешение универсального доступа и попробуйте ещё раз.",
+        "portalConfigure": "Настроить в композиторе",
+        "portalHint": "Сочетания регистрируются через портал GlobalShortcuts рабочего стола и работают во всех окнах Wayland без доступа к группе input.",
+        "compositorCliTitle": "Назначить в конфигурации {{compositor}}",
+        "compositorCliHelp": "Добавьте эту привязку в конфигурацию композитора, чтобы запускать Wispr Bro без фонового прослушивания клавиатуры.",
+        "compositorCliUnsupported": "Для этого действия нет отдельного флага CLI. Переключитесь на портал XDG или режим evdev либо используйте Flow Bar.",
+        "copyCommand": "Скопировать команду",
+        "copiedCommand": "Copied"
+      },
+      "linuxBackend": {
+        "label": "Механизм сочетаний клавиш Linux",
+        "hint": "Активен: {{active}} ({{compositor}}). Автовыбор: портал XDG, затем evdev (/dev/input), X11 и CLI композитора.",
+        "options": {
+          "auto": "Авто (Portal → evdev → X11 → CLI)",
+          "portal": "XDG Desktop Portal (Wayland)",
+          "evdev": "evdev (группа input)",
+          "compositor_cli": "CLI композитора (ручная привязка)"
+        }
       },
       "actions": {
         "dictate": "Удерживать и говорить",
@@ -2328,6 +2345,7 @@
       "title": "Проверьте сочетание клавиш",
       "instruction": "Нажмите и удерживайте клавишу fn (🌐). Пока вы её держите, клавиша ниже подсвечивается.",
       "fallbackInstruction": "Нажмите и удерживайте Control и Option одновременно. Пока вы их держите, клавиши ниже подсвечиваются.",
+      "fallbackInstructionLinux": "Удерживайте настроенное сочетание для диктовки. Клавиши ниже подсвечиваются, пока вы его удерживаете.",
       "unboundInstruction": "Сочетание клавиш для диктовки не задано. Нажмите «Изменить сочетание», чтобы выбрать его.",
       "keyLabel": "Клавиша fn",
       "fallbackKeyLabel": "Control и Option",
@@ -2344,6 +2362,7 @@
           "choice": "Wispr Bro не видит нажатия клавиш",
           "title": "Wispr Bro пока не видит нажатия клавиш",
           "body": "Обычно это значит, что для Wispr Bro не включён универсальный доступ. Включите его в Системных настройках, затем вернитесь и нажмите «Повторить».",
+          "bodyLinux": "В Linux глобальные сочетания клавиш считываются из /dev/input. Добавьте пользователя в группу input (`sudo usermod -aG input $USER`), выйдите из системы и войдите снова, затем повторите попытку.",
           "action": "Открыть настройки универсального доступа"
         },
         "secure_input": {
@@ -2547,6 +2566,10 @@
       "checkAgain": "Проверить ещё раз",
       "relaunch": "Перезапустить для завершения",
       "close": "Закрыть",
+      "linuxCompositorTitle": "Вариант 1: назначить сочетание рабочего стола (рекомендуется для Wayland)",
+      "linuxCompositorBody": "Назначьте любую клавишу в рабочем столе или оконном менеджере (Hyprland, Sway, GNOME, KDE), чтобы переключать диктовку без дополнительных разрешений:",
+      "linuxInputTitle": "Вариант 2: включить встроенные глобальные сочетания клавиш",
+      "linuxInputBody": "Чтобы Wispr Bro получал сочетания напрямую из /dev/input, добавьте пользователя в группу input, затем выйдите из системы и войдите снова:",
       "status": {
         "healthy": "Сочетание клавиш работает.",
         "lost": "Пока не работает",
@@ -3396,6 +3419,49 @@
         "update_this": "Обновите Wispr Bro на этом Mac: на iPhone более новая версия синхронизации. Затем создайте пару снова.",
         "version": "На Mac и iPhone разные версии Wispr Bro. Обновите оба и создайте пару снова.",
         "failed": "Создание пары не завершено. Начните снова на iPhone с кнопки «Найти Mac»."
+      }
+    }
+  },
+  "linux": {
+    "overrides": {
+      "history": {
+        "empty": {
+          "body": "Hold Ctrl + Alt in any app and start talking. Every dictation is kept here, on this computer."
+        }
+      },
+      "home": {
+        "cards": {
+          "dictateQuietly": {
+            "body": "Hold Ctrl + Alt in any app, say what you want to write and let go. {{appName}} puts clean text where your cursor is."
+          }
+        },
+        "nameEditor": {
+          "hint": "Shown only on this computer."
+        }
+      },
+      "settingsModal": {
+        "hotkeys": {
+          "secureInputHelp": "Глобальные сочетания используют XDG Desktop Portal в Wayland, evdev (/dev/input), X11 или привязки CLI композитора."
+        },
+        "privacy": {
+          "promise": {
+            "local": "Your dictation and data stay on this computer."
+          }
+        }
+      },
+      "insights": {
+        "voice": {
+          "footnote_one": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer.",
+          "footnote_few": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer.",
+          "footnote_many": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer.",
+          "footnote_other": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer."
+        }
+      },
+      "shortcutHealth": {
+        "sheet": {
+          "introPermission": "Wispr Bro пока не может читать /dev/input. Используйте сочетание рабочего стола для запуска `wispr-bro --toggle-transcription` или предоставьте доступ к группе input ниже.",
+          "introStopped": "Слушатель клавиатуры Wispr Bro не запущен. Используйте сочетание рабочего стола для запуска `wispr-bro --toggle-transcription` или предоставьте доступ к группе input ниже."
+        }
       }
     }
   },

@@ -417,7 +417,24 @@
         "cancel": "取消",
         "close": "返回",
         "secure": "安全輸入啟用期間無法錄製快速鍵。請離開密碼欄位或關閉「安全鍵盤輸入」，然後再試一次。",
-        "failed": "無法開始錄製快速鍵。請檢查輔助使用權限，然後再試一次。"
+        "failed": "無法開始錄製快速鍵。請檢查輔助使用權限，然後再試一次。",
+        "portalConfigure": "Configure in compositor",
+        "portalHint": "Shortcuts register through your desktop's GlobalShortcuts portal so they work across Wayland windows without input group permissions.",
+        "compositorCliTitle": "Bind in {{compositor}} config",
+        "compositorCliHelp": "Add this binding to your compositor config to trigger Wispr Bro without background key listeners.",
+        "compositorCliUnsupported": "This action does not have a standalone CLI flag. Switch to XDG Portal or evdev mode, or use the Flow Bar.",
+        "copyCommand": "Copy command",
+        "copiedCommand": "Copied"
+      },
+      "linuxBackend": {
+        "label": "Linux shortcut backend",
+        "hint": "Active: {{active}} ({{compositor}}). Auto selects XDG Portal, then evdev (/dev/input), then X11, then Compositor CLI.",
+        "options": {
+          "auto": "Auto (Portal → evdev → X11 → CLI)",
+          "portal": "XDG Desktop Portal (Wayland)",
+          "evdev": "evdev (/dev/input group)",
+          "compositor_cli": "Compositor CLI (manual keybind)"
+        }
       },
       "actions": {
         "dictate": "按住說話",
@@ -2088,6 +2105,7 @@
       "title": "測試你的快速鍵",
       "instruction": "按住鍵盤上的 fn 鍵（🌐）。按住時，下方的按鍵會亮起。",
       "fallbackInstruction": "同時按住 Control 和 Option。按住時，下方的按鍵會亮起。",
+      "fallbackInstructionLinux": "Press and hold Ctrl and Alt together. The keys below light up while you hold them.",
       "unboundInstruction": "尚未設定聽寫快速鍵。請使用「編輯快速鍵」來選擇。",
       "keyLabel": "fn 鍵",
       "fallbackKeyLabel": "Control 和 Option",
@@ -2104,6 +2122,7 @@
           "choice": "Wispr Bro 偵測不到按鍵",
           "title": "Wispr Bro 還偵測不到按鍵",
           "body": "這通常表示尚未為 Wispr Bro 開啟輔助使用權限。請在「系統設定」中開啟，然後回到這裡按一下「再試一次」。",
+          "bodyLinux": "On Linux, global shortcuts read from /dev/input. Add your user to the input group (`sudo usermod -aG input $USER`), log out and back in, then press Try again.",
           "action": "打開輔助使用設定"
         },
         "secure_input": {
@@ -2271,6 +2290,10 @@
       "checkAgain": "再次檢查",
       "relaunch": "重新啟動以完成",
       "close": "關閉",
+      "linuxCompositorTitle": "Option 1: Bind a desktop shortcut (recommended on Wayland)",
+      "linuxCompositorBody": "Bind any key in your desktop or window manager (Hyprland, Sway, GNOME, KDE) to toggle dictation without extra permissions:",
+      "linuxInputTitle": "Option 2: Enable built-in global shortcuts",
+      "linuxInputBody": "To let Wispr Bro listen for shortcuts directly from /dev/input, add your user to the input group, then log out and back in:",
       "status": {
         "healthy": "你的快速鍵運作正常。",
         "lost": "仍無法使用",
@@ -3081,6 +3104,46 @@
         "update_this": "請更新這台 Mac 上的 Wispr Bro：你的 iPhone 執行的同步版本較新。然後重新配對。",
         "version": "你 Mac 上和 iPhone 上的 Wispr Bro 版本不同。請將兩者都更新，然後重新配對。",
         "failed": "配對未完成。請在 iPhone 上從「尋找我的 Mac」重新開始。"
+      }
+    }
+  },
+  "linux": {
+    "overrides": {
+      "history": {
+        "empty": {
+          "body": "Hold Ctrl + Alt in any app and start talking. Every dictation is kept here, on this computer."
+        }
+      },
+      "home": {
+        "cards": {
+          "dictateQuietly": {
+            "body": "Hold Ctrl + Alt in any app, say what you want to write and let go. {{appName}} puts clean text where your cursor is."
+          }
+        },
+        "nameEditor": {
+          "hint": "Shown only on this computer."
+        }
+      },
+      "settingsModal": {
+        "hotkeys": {
+          "secureInputHelp": "Global shortcuts use the XDG Desktop Portal on Wayland, /dev/input (evdev), X11, or compositor CLI binds."
+        },
+        "privacy": {
+          "promise": {
+            "local": "Your dictation and data stay on this computer."
+          }
+        }
+      },
+      "insights": {
+        "voice": {
+          "footnote_other": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer."
+        }
+      },
+      "shortcutHealth": {
+        "sheet": {
+          "introPermission": "Wispr Bro cannot read /dev/input yet. Use your desktop shortcut to run wispr-bro --toggle-transcription, or grant input group access below.",
+          "introStopped": "Wispr Bro's keyboard listener is not running. Use your desktop shortcut to run wispr-bro --toggle-transcription, or grant input group access below."
+        }
       }
     }
   },

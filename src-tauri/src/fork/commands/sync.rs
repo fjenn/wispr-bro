@@ -691,70 +691,88 @@ pub fn start_auto<R: ForkRuntime>(app: &AppHandle<R>) {
 
 #[cfg(any(target_os = "macos", target_os = "ios"))]
 use crate::fork::sync::auto::{engine, AutoStatus};
+#[cfg(not(any(target_os = "macos", target_os = "ios")))]
+use crate::fork::sync::auto_types::AutoStatus;
 
 /// Automatic sync as the Sync pages show it; `None` before the app is ready.
-#[cfg(any(target_os = "macos", target_os = "ios"))]
 #[tauri::command]
 #[specta::specta]
 pub fn fork_sync_auto_status() -> Option<AutoStatus> {
-    auto::status()
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
+    {
+        auto::status()
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "ios")))]
+    {
+        None
+    }
 }
 
 /// The Mac's switch: advertise to and accept paired iPhones.
-#[cfg(any(target_os = "macos", target_os = "ios"))]
 #[tauri::command]
 #[specta::specta]
 pub fn fork_sync_auto_enable(on: bool) {
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
     if let Some(engine) = engine() {
         engine.set_enabled(on);
     }
+    #[cfg(not(any(target_os = "macos", target_os = "ios")))]
+    let _ = on;
 }
 
 /// iPhone: look for Macs ("Find my Mac"), or stop looking.
-#[cfg(any(target_os = "macos", target_os = "ios"))]
 #[tauri::command]
 #[specta::specta]
 pub fn fork_sync_search(on: bool) {
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
     if let Some(engine) = engine() {
         engine.search(on);
     }
+    #[cfg(not(any(target_os = "macos", target_os = "ios")))]
+    let _ = on;
 }
 
 /// iPhone: start pairing with the Mac found as `service`.
-#[cfg(any(target_os = "macos", target_os = "ios"))]
 #[tauri::command]
 #[specta::specta]
 pub fn fork_sync_pair(service: String) {
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
     if let Some(engine) = engine() {
         engine.pair(service);
     }
+    #[cfg(not(any(target_os = "macos", target_os = "ios")))]
+    let _ = service;
 }
 
 /// iPhone: the code typed by the user; `None` cancels or dismisses.
-#[cfg(any(target_os = "macos", target_os = "ios"))]
 #[tauri::command]
 #[specta::specta]
 pub fn fork_sync_pair_code(code: Option<String>) {
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
     if let Some(engine) = engine() {
         engine.pair_code(code.filter(|c| c.len() == 6 && c.chars().all(|c| c.is_ascii_digit())));
     }
+    #[cfg(not(any(target_os = "macos", target_os = "ios")))]
+    let _ = code;
 }
 
 /// Removes the pairing with `device_id`, on both devices when connected.
-#[cfg(any(target_os = "macos", target_os = "ios"))]
 #[tauri::command]
 #[specta::specta]
 pub fn fork_sync_unpair(device_id: String) {
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
     if let Some(engine) = engine() {
         engine.unpair(&device_id);
     }
+    #[cfg(not(any(target_os = "macos", target_os = "ios")))]
+    let _ = device_id;
 }
 
 /// "Sync now": send this device's state at once and retry a lost Mac.
-#[cfg(any(target_os = "macos", target_os = "ios"))]
 #[tauri::command]
 #[specta::specta]
 pub fn fork_sync_now() {
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
     if let Some(engine) = engine() {
         engine.sync_now();
     }

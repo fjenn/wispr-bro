@@ -418,7 +418,24 @@
         "cancel": "Abbrechen",
         "close": "Zurück",
         "secure": "Solange die sichere Eingabe aktiv ist, können keine Kurzbefehle aufgenommen werden. Verlass das Passwortfeld oder deaktiviere „Sichere Tastatureingabe“ und versuch es dann noch einmal.",
-        "failed": "Die Aufnahme konnte nicht gestartet werden. Prüfe die Berechtigung für Bedienungshilfen und versuch es noch einmal."
+        "failed": "Die Aufnahme konnte nicht gestartet werden. Prüfe die Berechtigung für Bedienungshilfen und versuch es noch einmal.",
+        "portalConfigure": "Im Compositor konfigurieren",
+        "portalHint": "Kurzbefehle werden über das GlobalShortcuts-Portal deines Desktops registriert und funktionieren so in allen Wayland-Fenstern, ohne Zugriff auf die input-Gruppe.",
+        "compositorCliTitle": "In der {{compositor}}-Konfiguration binden",
+        "compositorCliHelp": "Füge diese Bindung zur Konfiguration deines Compositors hinzu, damit Wispr Bro ohne Hintergrund-Tastaturüberwachung gestartet wird.",
+        "compositorCliUnsupported": "Für diese Aktion gibt es kein eigenes CLI-Flag. Wechsle zum XDG-Portal oder evdev-Modus oder nutze die Flow Bar.",
+        "copyCommand": "Befehl kopieren",
+        "copiedCommand": "Copied"
+      },
+      "linuxBackend": {
+        "label": "Linux-Kürzel-Backend",
+        "hint": "Aktiv: {{active}} ({{compositor}}). Automatisch wird XDG-Portal, dann evdev (/dev/input), dann X11 und zuletzt Compositor-CLI gewählt.",
+        "options": {
+          "auto": "Automatisch (Portal → evdev → X11 → CLI)",
+          "portal": "XDG Desktop Portal (Wayland)",
+          "evdev": "evdev (/dev/input-Gruppe)",
+          "compositor_cli": "Compositor-CLI (manuelle Tastenbindung)"
+        }
       },
       "actions": {
         "dictate": "Halten und sprechen",
@@ -2168,6 +2185,7 @@
       "title": "Kurzbefehl testen",
       "instruction": "Halte die fn-Taste (🌐) auf deiner Tastatur gedrückt. Die Taste unten leuchtet, solange du sie hältst.",
       "fallbackInstruction": "Halte Control und Option gleichzeitig gedrückt. Die Tasten unten leuchten, solange du sie hältst.",
+      "fallbackInstructionLinux": "Halte dein konfiguriertes Diktierkürzel gedrückt. Die Tasten unten leuchten, solange du es hältst.",
       "unboundInstruction": "Es ist kein Kurzbefehl fürs Diktat festgelegt. Wähle über „Kurzbefehl bearbeiten“ einen aus.",
       "keyLabel": "Die fn-Taste",
       "fallbackKeyLabel": "Control und Option",
@@ -2184,6 +2202,7 @@
           "choice": "Wispr Bro erkennt keine Tastendrücke",
           "title": "Wispr Bro erkennt noch keine Tastendrücke",
           "body": "Meist sind dann die Bedienungshilfen für Wispr Bro nicht aktiviert. Aktiviere sie in den Systemeinstellungen, komm dann zurück und klicke auf „Erneut versuchen“.",
+          "bodyLinux": "Unter Linux werden globale Tastenkürzel über /dev/input eingelesen. Füge deinen Benutzer zur Gruppe input hinzu (`sudo usermod -aG input $USER`), melde dich ab und wieder an und wähle dann „Erneut versuchen“.",
           "action": "Bedienungshilfen öffnen"
         },
         "secure_input": {
@@ -2363,6 +2382,10 @@
       "checkAgain": "Erneut prüfen",
       "relaunch": "Zum Abschließen neu starten",
       "close": "Schließen",
+      "linuxCompositorTitle": "Option 1: Desktop-Kurzbefehl binden (empfohlen für Wayland)",
+      "linuxCompositorBody": "Binde eine beliebige Taste in deiner Desktop- oder Fenstermanager-Konfiguration (Hyprland, Sway, GNOME, KDE), um das Diktat ohne zusätzliche Berechtigungen umzuschalten:",
+      "linuxInputTitle": "Option 2: Integrierte globale Kurzbefehle aktivieren",
+      "linuxInputBody": "Damit Wispr Bro Kurzbefehle direkt über /dev/input erkennt, füge deinen Benutzer zur Gruppe input hinzu und melde dich anschließend ab und wieder an:",
       "status": {
         "healthy": "Dein Kurzbefehl funktioniert.",
         "lost": "Funktioniert noch nicht",
@@ -3186,6 +3209,47 @@
         "update_this": "Aktualisiere Wispr Bro auf diesem Mac: Dein iPhone verwendet eine neuere Sync-Version. Kopple dann erneut.",
         "version": "Wispr Bro hat auf deinem Mac und deinem iPhone unterschiedliche Versionen. Aktualisiere beide und kopple dann erneut.",
         "failed": "Die Kopplung wurde nicht abgeschlossen. Beginne auf deinem iPhone erneut mit „Meinen Mac suchen“."
+      }
+    }
+  },
+  "linux": {
+    "overrides": {
+      "history": {
+        "empty": {
+          "body": "Halte in einer beliebigen App dein Diktierkürzel gedrückt und sprich los. Jedes Diktat wird hier auf diesem Computer gespeichert."
+        }
+      },
+      "home": {
+        "cards": {
+          "dictateQuietly": {
+            "body": "Halte in einer beliebigen App dein Diktierkürzel gedrückt, sprich deinen Text und lass es los. {{appName}} fügt sauberen Text an der Cursorposition ein."
+          }
+        },
+        "nameEditor": {
+          "hint": "Shown only on this computer."
+        }
+      },
+      "settingsModal": {
+        "hotkeys": {
+          "secureInputHelp": "Globale Kurzbefehle verwenden unter Wayland das XDG Desktop Portal, evdev (/dev/input), X11 oder Compositor-CLI-Bindungen."
+        },
+        "privacy": {
+          "promise": {
+            "local": "Your dictation and data stay on this computer."
+          }
+        }
+      },
+      "insights": {
+        "voice": {
+          "footnote_one": "Worked out on this computer from your latest dictation. Nothing leaves your computer.",
+          "footnote_other": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer."
+        }
+      },
+      "shortcutHealth": {
+        "sheet": {
+          "introPermission": "Wispr Bro kann /dev/input noch nicht lesen. Nutze deinen Desktop-Kurzbefehl für `wispr-bro --toggle-transcription` oder erteile unten den Zugriff auf die input-Gruppe.",
+          "introStopped": "Der Tastaturdienst von Wispr Bro läuft nicht. Nutze deinen Desktop-Kurzbefehl für `wispr-bro --toggle-transcription` oder erteile unten den Zugriff auf die input-Gruppe."
+        }
       }
     }
   },

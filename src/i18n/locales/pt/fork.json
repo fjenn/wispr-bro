@@ -419,7 +419,24 @@
         "cancel": "Cancelar",
         "close": "Voltar",
         "secure": "Não é possível capturar atalhos enquanto a Entrada Segura está ativa. Saia do campo de senha ou desative a Entrada Segura pelo Teclado e tente novamente.",
-        "failed": "Não foi possível iniciar a captura do atalho. Verifique a permissão de Acessibilidade e tente novamente."
+        "failed": "Não foi possível iniciar a captura do atalho. Verifique a permissão de Acessibilidade e tente novamente.",
+        "portalConfigure": "Configurar no compositor",
+        "portalHint": "Os atalhos são registrados pelo portal GlobalShortcuts da área de trabalho e funcionam em todas as janelas Wayland sem permissões do grupo input.",
+        "compositorCliTitle": "Vincular na configuração do {{compositor}}",
+        "compositorCliHelp": "Adicione esta vinculação à configuração do compositor para acionar o Wispr Bro sem um leitor de teclas em segundo plano.",
+        "compositorCliUnsupported": "Esta ação não tem uma opção CLI independente. Mude para o Portal XDG ou modo evdev, ou use a Flow Bar.",
+        "copyCommand": "Copiar comando",
+        "copiedCommand": "Copied"
+      },
+      "linuxBackend": {
+        "label": "Backend de atalhos do Linux",
+        "hint": "Ativo: {{active}} ({{compositor}}). Automático escolhe Portal XDG, depois evdev (/dev/input), X11 e, por fim, CLI do compositor.",
+        "options": {
+          "auto": "Automático (Portal → evdev → X11 → CLI)",
+          "portal": "XDG Desktop Portal (Wayland)",
+          "evdev": "evdev (grupo /dev/input)",
+          "compositor_cli": "CLI do compositor (vinculação manual)"
+        }
       },
       "actions": {
         "dictate": "Manter pressionado para falar",
@@ -2248,6 +2265,7 @@
       "title": "Teste seu atalho",
       "instruction": "Pressione e segure a tecla fn (🌐) do teclado. A tecla abaixo acende enquanto você a segura.",
       "fallbackInstruction": "Pressione e segure Control e Option juntos. As teclas abaixo acendem enquanto você as segura.",
+      "fallbackInstructionLinux": "Mantenha pressionado o atalho de ditado configurado. As teclas abaixo acendem enquanto ele estiver pressionado.",
       "unboundInstruction": "Nenhum atalho de ditado está definido. Use Editar atalho para escolher um.",
       "keyLabel": "A tecla fn",
       "fallbackKeyLabel": "Control e Option",
@@ -2264,6 +2282,7 @@
           "choice": "O Wispr Bro não vê as teclas pressionadas",
           "title": "O Wispr Bro ainda não vê as teclas pressionadas",
           "body": "Isso geralmente significa que a Acessibilidade não está ativada para o Wispr Bro. Ative-a nos Ajustes do Sistema, volte e pressione Tentar novamente.",
+          "bodyLinux": "No Linux, os atalhos globais leem as teclas em /dev/input. Adicione seu usuário ao grupo input (`sudo usermod -aG input $USER`), encerre a sessão e entre novamente; depois, tente outra vez.",
           "action": "Abrir ajustes de Acessibilidade"
         },
         "secure_input": {
@@ -2455,6 +2474,10 @@
       "checkAgain": "Verificar novamente",
       "relaunch": "Reabrir para concluir",
       "close": "Fechar",
+      "linuxCompositorTitle": "Opção 1: Vincule um atalho da área de trabalho (recomendado no Wayland)",
+      "linuxCompositorBody": "Vincule qualquer tecla na área de trabalho ou no gerenciador de janelas (Hyprland, Sway, GNOME, KDE) para alternar a ditagem sem permissões extras:",
+      "linuxInputTitle": "Opção 2: Ative os atalhos globais integrados",
+      "linuxInputBody": "Para o Wispr Bro ouvir atalhos diretamente de /dev/input, adicione seu usuário ao grupo input e saia e entre novamente:",
       "status": {
         "healthy": "Seu atalho funciona.",
         "lost": "Ainda não funciona",
@@ -3291,6 +3314,48 @@
         "update_this": "Atualize o Wispr Bro neste Mac: seu iPhone usa uma versão de sincronização mais recente. Depois, emparelhe de novo.",
         "version": "O Wispr Bro do seu Mac e o do seu iPhone estão em versões diferentes. Atualize os dois e emparelhe de novo.",
         "failed": "O emparelhamento não terminou. Comece de novo no iPhone, em Encontrar meu Mac."
+      }
+    }
+  },
+  "linux": {
+    "overrides": {
+      "history": {
+        "empty": {
+          "body": "Hold Ctrl + Alt in any app and start talking. Every dictation is kept here, on this computer."
+        }
+      },
+      "home": {
+        "cards": {
+          "dictateQuietly": {
+            "body": "Hold Ctrl + Alt in any app, say what you want to write and let go. {{appName}} puts clean text where your cursor is."
+          }
+        },
+        "nameEditor": {
+          "hint": "Shown only on this computer."
+        }
+      },
+      "settingsModal": {
+        "hotkeys": {
+          "secureInputHelp": "No Wayland, os atalhos globais usam o XDG Desktop Portal, evdev (/dev/input), X11 ou vinculações CLI do compositor."
+        },
+        "privacy": {
+          "promise": {
+            "local": "Your dictation and data stay on this computer."
+          }
+        }
+      },
+      "insights": {
+        "voice": {
+          "footnote_one": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer.",
+          "footnote_many": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer.",
+          "footnote_other": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer."
+        }
+      },
+      "shortcutHealth": {
+        "sheet": {
+          "introPermission": "O Wispr Bro ainda não consegue ler /dev/input. Use o atalho da área de trabalho para executar `wispr-bro --toggle-transcription` ou conceda acesso ao grupo input abaixo.",
+          "introStopped": "O listener de teclado do Wispr Bro não está em execução. Use o atalho da área de trabalho para executar `wispr-bro --toggle-transcription` ou conceda acesso ao grupo input abaixo."
+        }
       }
     }
   },

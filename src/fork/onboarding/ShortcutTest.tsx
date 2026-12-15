@@ -30,7 +30,12 @@ import { FORK_NAMESPACE } from "../i18n";
 import { Button, FOCUS_RING } from "../ui";
 import { CentredLayout, TestCard } from "./Layout";
 import { DictationKeyDialog } from "./DictationKeyDialog";
-import { chordLabel } from "../settings/hotkeys/model";
+import { chordLabel, isLinuxPlatform } from "../settings/hotkeys/model";
+import {
+  CompositorCliCopy,
+  useLinuxShortcutsStatus,
+} from "../settings/hotkeys/Capture";
+import { useForkSettings } from "../settings/useForkSettings";
 import {
   AppleDictationWarning,
   useRecheckOnFocus,
@@ -96,6 +101,19 @@ export function ShortcutTest({
   onContinue: () => void;
 }) {
   const { t } = useTranslation(FORK_NAMESPACE);
+  const { settings, status: settingsStatus } = useForkSettings();
+  const linuxStatus = useLinuxShortcutsStatus();
+  const linux = isLinuxPlatform();
+  const compositorCliMode =
+    !preview &&
+    linux &&
+    (settings?.shortcuts_mode === "compositor_cli" ||
+      linuxStatus?.active_backend === "compositor_cli");
+  const shortcutModePending =
+    linux &&
+    !compositorCliMode &&
+    settingsStatus !== "ready" &&
+    settingsStatus !== "error";
   const [status, setStatus] = useState<HotkeyStatus | null>(
     preview ? PREVIEW_STATUS : null,
   );
@@ -111,14 +129,15 @@ export function ShortcutTest({
 
   /** Starts (or renews) the backend test; also restarts a dead listener. */
   const startTest = useCallback(async () => {
-    if (preview) return;
+    if (preview || compositorCliMode || shortcutModePending) return;
     const result = await commands.forkOnboardingKeyTest(true);
     if (alive.current && result.status === "ok") setStatus(result.data);
-  }, [preview]);
+  }, [compositorCliMode, preview, shortcutModePending]);
 
   useEffect(() => {
     alive.current = true;
-    if (preview) {
+    if (preview || compositorCliMode || shortcutModePending) {
+      if (compositorCliMode) void commands.forkOnboardingKeyTest(false);
       return () => {
         alive.current = false;
       };
@@ -137,7 +156,7 @@ export function ShortcutTest({
       void unlisten.then((off) => off()).catch(() => undefined);
       void commands.forkOnboardingKeyTest(false);
     };
-  }, [preview, startTest]);
+  }, [compositorCliMode, preview, shortcutModePending, startTest]);
 
   // Apple's Dictation shortcut may change in System Settings meanwhile.
   const recheck = useCallback(() => void startTest(), [startTest]);
@@ -202,7 +221,8 @@ export function ShortcutTest({
       ? status.trigger
       : null;
   const globeFixed = status?.globe === "do_nothing";
-  const others = DIAGNOSES.filter((d) => d !== diagnosis);
+  const others = linux ? [] : DIAGNOSES.filter((d) => d !== diagnosis);
+  const fallbackKeys = linux ? (["Ctrl", "Alt"] as const) : FALLBACK_KEYS;
 
   const keyCap = (label: ReactNode, corner?: ReactNode) => (
     <span
@@ -227,6 +247,32 @@ export function ShortcutTest({
     </span>
   );
 
+  if (compositorCliMode) {
+    return (
+      <CentredLayout
+        title={t("onboardingFlow.shortcut.title")}
+        testId="wb-shortcut-test-unavailable"
+      >
+        <CompositorCliCopy
+          actionId="dictate"
+          compositor={linuxStatus?.compositor ?? "linux"}
+          onClose={onContinue}
+          closeLabel={t("onboardingFlow.continue")}
+        />
+      </CentredLayout>
+    );
+  }
+
+  if (shortcutModePending) {
+    return (
+      <CentredLayout title={t("onboardingFlow.shortcut.title")}>
+        <p role="status" className="mt-4 text-[13px] text-(--wb-ink-2)">
+          {t("settingsModal.hotkeys.capture.starting")}
+        </p>
+      </CentredLayout>
+    );
+  }
+
   return (
     <CentredLayout
       title={t("onboardingFlow.shortcut.title")}
@@ -236,7 +282,9 @@ export function ShortcutTest({
           : custom
             ? "onboardingFlow.shortcut.customInstruction"
             : fallback
-              ? "onboardingFlow.shortcut.fallbackInstruction"
+              ? linux
+                ? "onboardingFlow.shortcut.fallbackInstructionLinux"
+                : "onboardingFlow.shortcut.fallbackInstruction"
               : "onboardingFlow.shortcut.instruction",
         { keys: custom ? chordLabel(custom) : "" },
       )}
@@ -305,8 +353,8 @@ export function ShortcutTest({
                 ))
             ) : fallback ? (
               <>
-                {keyCap(FALLBACK_KEYS[0])}
-                {keyCap(FALLBACK_KEYS[1])}
+                {keyCap(fallbackKeys[0])}
+                {keyCap(fallbackKeys[1])}
               </>
             ) : (
               keyCap(<Globe size={16} aria-hidden="true" />, FN_KEY)
@@ -366,7 +414,15 @@ export function ShortcutTest({
             {t(`onboardingFlow.shortcut.diagnoses.${diagnosis}.title`)}
           </h2>
           <p className="m-0 text-[13px] leading-[18px] text-(--wb-ink-2)">
-            {t(`onboardingFlow.shortcut.diagnoses.${diagnosis}.body`)}
+            {t(
+              diagnosis === "tap" && linux
+                ? linuxStatus?.active_backend === "evdev"
+                  ? "onboardingFlow.shortcut.diagnoses.tap.bodyLinux"
+                  : linuxStatus?.active_backend === "portal"
+                    ? "settingsModal.hotkeys.capture.portalHint"
+                    : "onboardingFlow.shortcut.diagnoses.tap.body"
+                : `onboardingFlow.shortcut.diagnoses.${diagnosis}.body`,
+            )}
           </p>
           {diagnosis === "secure_input" && (
             <p
@@ -381,7 +437,7 @@ export function ShortcutTest({
             </p>
           )}
           <div className="flex flex-wrap gap-2">
-            {diagnosis === "tap" && (
+            {diagnosis === "tap" && !linux && (
               <Button
                 variant="primary"
                 size="sm"
@@ -447,30 +503,32 @@ export function ShortcutTest({
               {t("onboardingFlow.shortcut.changeFailed")}
             </p>
           )}
-          <div className="w-full border-t border-(--wb-line) pt-3">
-            <p className="type-micro m-0 mb-1.5 text-(--wb-ink-3)">
-              {t("onboardingFlow.shortcut.otherCauses")}
-            </p>
-            <ul className="m-0 flex list-none flex-col p-0">
-              {others.map((choice) => (
-                <li key={choice}>
-                  <button
-                    type="button"
-                    className={`-mx-2 inline-flex cursor-pointer items-center gap-1.5 rounded-(--wb-radius-sm) px-2 py-1 text-start text-[13px] leading-[18px] text-(--wb-ink-2) transition-colors duration-(--wb-dur-fast) hover:bg-(--wb-fill-hover) hover:text-(--wb-ink) ${FOCUS_RING}`}
-                    onClick={() => setDiagnosis(choice)}
-                    data-testid={`wb-diagnosis-${choice}`}
-                  >
-                    <ChevronRight
-                      size={14}
-                      aria-hidden="true"
-                      className="shrink-0 rtl:-scale-x-100"
-                    />
-                    {t(`onboardingFlow.shortcut.diagnoses.${choice}.choice`)}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {others.length > 0 && (
+            <div className="w-full border-t border-(--wb-line) pt-3">
+              <p className="type-micro m-0 mb-1.5 text-(--wb-ink-3)">
+                {t("onboardingFlow.shortcut.otherCauses")}
+              </p>
+              <ul className="m-0 flex list-none flex-col p-0">
+                {others.map((choice) => (
+                  <li key={choice}>
+                    <button
+                      type="button"
+                      className={`-mx-2 inline-flex cursor-pointer items-center gap-1.5 rounded-(--wb-radius-sm) px-2 py-1 text-start text-[13px] leading-[18px] text-(--wb-ink-2) transition-colors duration-(--wb-dur-fast) hover:bg-(--wb-fill-hover) hover:text-(--wb-ink) ${FOCUS_RING}`}
+                      onClick={() => setDiagnosis(choice)}
+                      data-testid={`wb-diagnosis-${choice}`}
+                    >
+                      <ChevronRight
+                        size={14}
+                        aria-hidden="true"
+                        className="shrink-0 rtl:-scale-x-100"
+                      />
+                      {t(`onboardingFlow.shortcut.diagnoses.${choice}.choice`)}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
       )}
 

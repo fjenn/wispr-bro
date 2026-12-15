@@ -182,6 +182,15 @@ enum Msg {
     InstallTap(Tap),
     /// S-02: a Secure Input shadow fired for this fork action.
     Shadow(String),
+    /// Linux 3-tier shortcut backend mode changed at runtime.
+    #[cfg(target_os = "linux")]
+    LinuxModeChanged(crate::fork::settings::LinuxShortcutsMode),
+    /// XDG Desktop Portal GlobalShortcuts Activated (`true`) / Deactivated (`false`).
+    #[cfg(target_os = "linux")]
+    PortalDictation {
+        is_pressed: bool,
+        at: Instant,
+    },
 }
 
 struct Live {
@@ -358,34 +367,88 @@ pub fn start<R: crate::fork::ForkRuntime>(app: &AppHandle<R>) {
         Default::default(),
     );
     remember_blocking(&initial);
-    // S-02: without the tap the engine still runs (the bar's clicks work);
-    // the health check builds the tap once the permission is there (S-29a's
-    // onboarding grant included) and tells the user meanwhile (it also
-    // posts the S-18 notification).
-    let tap = match listener::start(initial.clone(), tap_forwarder(tx.clone())) {
-        Ok(t) => {
-            set_status(|s| {
-                s.running = true;
-                s.error = None;
-                s.fn_blocked = engine.grammar().blocks_fn() && s.trigger.as_deref() == Some("fn");
-            });
-            // S-38: launch → hotkey ready (§5.3).
-            crate::fork::startup::mark(crate::fork::startup::Milestone::Hotkeys);
-            log::info!(
-                "fork hotkeys: tap running (trigger {:?}, Globe {}, fn blocked {})",
-                trigger_name(engine.profile()),
-                globe_name(globe),
-                engine.grammar().blocks_fn()
-            );
-            Some(t)
-        }
-        Err(e) => {
-            log::error!("fork hotkeys: {e}");
-            set_status(|s| s.error = Some(e.clone()));
-            None
+    #[cfg(target_os = "linux")]
+    let (tap, tap_ok) = {
+        let (shortcuts_mode, hotkeys_map) = app
+            .try_state::<ForkSettingsHandle>()
+            .and_then(|h| h.get(app).ok())
+            .map(|s| (s.shortcuts_mode, s.hotkeys))
+            .unwrap_or_default();
+        match crate::fork::platform::linux::init_shortcuts(app, shortcuts_mode, &hotkeys_map) {
+            Ok(
+                crate::fork::platform::LinuxShortcutBackend::Portal
+                | crate::fork::platform::LinuxShortcutBackend::CompositorCli,
+            ) => {
+                set_status(|s| {
+                    s.running = true;
+                    s.error = None;
+                });
+                crate::fork::startup::mark(crate::fork::startup::Milestone::Hotkeys);
+                (None, true)
+            }
+            Ok(_) => match listener::start(initial.clone(), tap_forwarder(tx.clone())) {
+                Ok(t) => {
+                    crate::fork::platform::linux::set_tap_healthy(true, None);
+                    set_status(|s| {
+                        s.running = true;
+                        s.error = None;
+                        s.fn_blocked =
+                            engine.grammar().blocks_fn() && s.trigger.as_deref() == Some("fn");
+                    });
+                    crate::fork::startup::mark(crate::fork::startup::Milestone::Hotkeys);
+                    log::info!(
+                        "fork hotkeys: tap running (trigger {:?})",
+                        trigger_name(engine.profile())
+                    );
+                    (Some(t), true)
+                }
+                Err(e) => {
+                    log::error!("fork hotkeys: {e}");
+                    crate::fork::platform::linux::set_tap_healthy(false, Some(e.clone()));
+                    set_status(|s| s.error = Some(e.clone()));
+                    (None, false)
+                }
+            },
+            Err(e) => {
+                log::error!("fork hotkeys: {e}");
+                set_status(|s| s.error = Some(e));
+                (None, false)
+            }
         }
     };
-    let tap_ok = tap.is_some();
+    #[cfg(not(target_os = "linux"))]
+    let (tap, tap_ok) = {
+        // S-02: without the tap the engine still runs (the bar's clicks work);
+        // the health check builds the tap once the permission is there (S-29a's
+        // onboarding grant included) and tells the user meanwhile (it also
+        // posts the S-18 notification).
+        let tap = match listener::start(initial.clone(), tap_forwarder(tx.clone())) {
+            Ok(t) => {
+                set_status(|s| {
+                    s.running = true;
+                    s.error = None;
+                    s.fn_blocked =
+                        engine.grammar().blocks_fn() && s.trigger.as_deref() == Some("fn");
+                });
+                // S-38: launch → hotkey ready (§5.3).
+                crate::fork::startup::mark(crate::fork::startup::Milestone::Hotkeys);
+                log::info!(
+                    "fork hotkeys: tap running (trigger {:?}, Globe {}, fn blocked {})",
+                    trigger_name(engine.profile()),
+                    globe_name(globe),
+                    engine.grammar().blocks_fn()
+                );
+                Some(t)
+            }
+            Err(e) => {
+                log::error!("fork hotkeys: {e}");
+                set_status(|s| s.error = Some(e.clone()));
+                None
+            }
+        };
+        let tap_ok = tap.is_some();
+        (tap, tap_ok)
+    };
     let engine_app = app.clone();
     match std::thread::Builder::new()
         .name("wb-hotkey-engine".into())
@@ -435,10 +498,22 @@ pub fn health_changed(status: &health::HealthStatus) {
         }
         health::TapHealth::Lost | health::TapHealth::Recovering => {
             s.running = false;
-            s.error = Some(match status.reason {
-                Some(health::LostReason::Permission) => "no Accessibility permission".into(),
-                _ => "the keyboard tap stopped".into(),
-            });
+            #[cfg(target_os = "linux")]
+            {
+                s.error = Some(match status.reason {
+                    Some(health::LostReason::Permission) => {
+                        "GlobalShortcuts portal unavailable and /dev/input unreadable".into()
+                    }
+                    _ => "the Linux shortcut listener stopped".into(),
+                });
+            }
+            #[cfg(not(target_os = "linux"))]
+            {
+                s.error = Some(match status.reason {
+                    Some(health::LostReason::Permission) => "no Accessibility permission".into(),
+                    _ => "the keyboard tap stopped".into(),
+                });
+            }
         }
     });
 }
@@ -569,6 +644,31 @@ pub fn reload<R: Runtime>(app: &AppHandle<R>) {
         secure::set_spec(secure::ShadowSpec::from_profile(&profile));
         let _ = rt.tx.send(Msg::Profile(Box::new(profile)));
     }
+    #[cfg(target_os = "linux")]
+    {
+        let app = app.clone();
+        std::thread::spawn(move || {
+            crate::fork::platform::linux::sync_portal_hotkeys(&app);
+        });
+    }
+}
+
+/// Switches the active Linux shortcut backend when `shortcuts_mode` changes.
+pub fn on_linux_shortcuts_mode_changed<R: crate::fork::ForkRuntime>(
+    app: &AppHandle<R>,
+    mode: crate::fork::settings::LinuxShortcutsMode,
+) {
+    #[cfg(target_os = "linux")]
+    {
+        if let Some(rt) = RUNTIME.get() {
+            let _ = rt.tx.send(Msg::LinuxModeChanged(mode));
+        }
+        let _ = app;
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (app, mode);
+    }
 }
 
 fn fn_is_trigger(profile: &Profile) -> bool {
@@ -630,6 +730,29 @@ pub fn pill_action(action: engine::PillAction) -> bool {
         return false;
     };
     rt.tx.send(Msg::Pill(action)).is_ok()
+}
+
+/// Forward an XDG Desktop Portal `GlobalShortcuts` edge (`Activated` /
+/// `Deactivated`) through the fork hotkey engine so Flow Bar state, Silence
+/// timers, Esc cancel, toggle, and push-to-talk all stay synchronized.
+pub fn on_portal_dictation(is_pressed: bool) -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        let Some(rt) = RUNTIME.get() else {
+            return false;
+        };
+        rt.tx
+            .send(Msg::PortalDictation {
+                is_pressed,
+                at: Instant::now(),
+            })
+            .is_ok()
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = is_pressed;
+        false
+    }
 }
 
 fn epoch() -> Instant {
@@ -848,6 +971,8 @@ fn run<R: crate::fork::ForkRuntime>(
         trigger_mask: mask(engine.profile()),
     };
     let mut was_idle = true;
+    #[cfg(target_os = "linux")]
+    let mut portal_pressed_at: Option<Instant> = None;
     loop {
         let now = epoch_ms(Instant::now());
         let msg = match engine.next_wake(now) {
@@ -906,6 +1031,43 @@ fn run<R: crate::fork::ForkRuntime>(
                 health::tap_stopped(health::TapId::Fork);
             }
             Msg::Rebuild { refresh } => {
+                #[cfg(target_os = "linux")]
+                match crate::fork::platform::linux::active_backend() {
+                    crate::fork::platform::LinuxShortcutBackend::CompositorCli => {
+                        host.tap = None;
+                        set_status(|s| {
+                            s.running = true;
+                            s.error = None;
+                        });
+                        health::tap_rebuilt(health::TapId::Fork, true);
+                        continue;
+                    }
+                    crate::fork::platform::LinuxShortcutBackend::Portal => {
+                        if crate::fork::platform::linux::probe_shortcut_health() == Some(true) {
+                            set_status(|s| {
+                                s.running = true;
+                                s.error = None;
+                            });
+                            health::tap_rebuilt(health::TapId::Fork, true);
+                        } else {
+                            let (mode, hotkeys_map) = host
+                                .app
+                                .try_state::<ForkSettingsHandle>()
+                                .and_then(|h| h.get(&host.app).ok())
+                                .map(|s| (s.shortcuts_mode, s.hotkeys))
+                                .unwrap_or_default();
+                            let ok = crate::fork::platform::linux::init_shortcuts(
+                                &host.app,
+                                mode,
+                                &hotkeys_map,
+                            )
+                            .is_ok();
+                            health::tap_rebuilt(health::TapId::Fork, ok);
+                        }
+                        continue;
+                    }
+                    _ => {}
+                }
                 if refresh && host.tap.is_some() && !engine.grammar().is_idle() {
                     // A take is running on this tap: it works.
                     health::tap_rebuilt(health::TapId::Fork, true);
@@ -918,6 +1080,8 @@ fn run<R: crate::fork::ForkRuntime>(
                     Ok(t) => {
                         // The old tap (if any) stops when dropped here.
                         host.tap = Some(t);
+                        #[cfg(target_os = "linux")]
+                        crate::fork::platform::linux::set_tap_healthy(true, None);
                         set_status(|s| {
                             s.running = true;
                             s.error = None;
@@ -926,10 +1090,67 @@ fn run<R: crate::fork::ForkRuntime>(
                         health::tap_rebuilt(health::TapId::Fork, true);
                     }
                     Err(e) => {
+                        #[cfg(target_os = "linux")]
+                        crate::fork::platform::linux::set_tap_healthy(false, Some(e.clone()));
                         log::warn!("fork hotkeys: tap rebuild failed: {e}");
                         health::tap_rebuilt(health::TapId::Fork, false);
                     }
                 }
+            }
+            #[cfg(target_os = "linux")]
+            Msg::LinuxModeChanged(mode) => {
+                engine.reset(epoch_ms(Instant::now()), &mut host);
+                host.tap = None;
+                let hotkeys_map = host
+                    .app
+                    .try_state::<ForkSettingsHandle>()
+                    .and_then(|h| h.get(&host.app).ok())
+                    .map(|s| s.hotkeys)
+                    .unwrap_or_default();
+                match crate::fork::platform::linux::init_shortcuts(&host.app, mode, &hotkeys_map) {
+                    Ok(
+                        crate::fork::platform::LinuxShortcutBackend::Portal
+                        | crate::fork::platform::LinuxShortcutBackend::CompositorCli,
+                    ) => {
+                        set_status(|s| {
+                            s.running = true;
+                            s.error = None;
+                        });
+                        health::tap_rebuilt(health::TapId::Fork, true);
+                    }
+                    Ok(_) => {
+                        match listener::start(host.blocking.clone(), tap_forwarder(tx.clone())) {
+                            Ok(t) => {
+                                host.tap = Some(t);
+                                crate::fork::platform::linux::set_tap_healthy(true, None);
+                                set_status(|s| {
+                                    s.running = true;
+                                    s.error = None;
+                                });
+                                health::tap_rebuilt(health::TapId::Fork, true);
+                            }
+                            Err(e) => {
+                                crate::fork::platform::linux::set_tap_healthy(
+                                    false,
+                                    Some(e.clone()),
+                                );
+                                set_status(|s| {
+                                    s.running = false;
+                                    s.error = Some(e);
+                                });
+                                health::tap_rebuilt(health::TapId::Fork, false);
+                            }
+                        }
+                    }
+                    Err(e) => {
+                        set_status(|s| {
+                            s.running = false;
+                            s.error = Some(e);
+                        });
+                        health::tap_rebuilt(health::TapId::Fork, false);
+                    }
+                }
+                health::request_check(health::Trigger::User);
             }
             Msg::InstallTap(t) => {
                 t.set_blocking(host.blocking.clone());
@@ -937,7 +1158,42 @@ fn run<R: crate::fork::ForkRuntime>(
             }
             Msg::Shadow(action) => engine.shadow(epoch_ms(Instant::now()), &action, &mut host),
             Msg::Voice(at) => engine.voice(epoch_ms(at), &mut host),
-            Msg::Pill(action) => engine.pill(epoch_ms(Instant::now()), action, &mut host),
+            Msg::Pill(action) => {
+                let now = epoch_ms(Instant::now());
+                if action == engine::PillAction::Click
+                    && engine.grammar().take_active()
+                    && !host.busy()
+                {
+                    engine.reset(now, &mut host);
+                }
+                engine.pill(now, action, &mut host);
+            }
+            #[cfg(target_os = "linux")]
+            Msg::PortalDictation { is_pressed, at } => {
+                if key_test_on() && engine.grammar().is_idle() {
+                    emit_key_test(&host.app, is_pressed);
+                    continue;
+                }
+                let now = epoch_ms(Instant::now());
+                if is_pressed {
+                    if engine.grammar().take_active() && !host.busy() {
+                        engine.reset(now, &mut host);
+                    }
+                    if host.busy() || engine.grammar().take_active() {
+                        portal_pressed_at = None;
+                        engine.pill(now, engine::PillAction::Stop, &mut host);
+                    } else {
+                        portal_pressed_at = Some(at);
+                        engine.pill(now, engine::PillAction::Click, &mut host);
+                    }
+                } else if let Some(down_at) = portal_pressed_at.take() {
+                    if at.saturating_duration_since(down_at) >= Duration::from_millis(300)
+                        && (host.busy() || engine.grammar().take_active())
+                    {
+                        engine.pill(now, engine::PillAction::Stop, &mut host);
+                    }
+                }
+            }
             Msg::Profile(p) => {
                 host.trigger_mask = mask(&p);
                 engine.set_profile(epoch_ms(Instant::now()), *p, &mut host);

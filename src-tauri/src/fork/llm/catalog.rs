@@ -96,6 +96,8 @@ pub enum Cpu {
     AppleSilicon,
     /// An Intel Mac: same models, run on the CPU (`process::Device::initial`).
     Intel,
+    /// Linux desktop: same models via `llama-server` (Vulkan or CPU).
+    Linux,
     Other,
 }
 
@@ -109,6 +111,8 @@ impl Cpu {
             Cpu::AppleSilicon
         } else if cfg!(all(target_os = "macos", target_arch = "x86_64")) {
             Cpu::Intel
+        } else if cfg!(target_os = "linux") {
+            Cpu::Linux
         } else {
             Cpu::Other
         }
@@ -136,7 +140,9 @@ pub fn select(physical_ram_bytes: u64, cpu: Cpu) -> Option<&'static LlmModel> {
     // size: the model is for the 8 GB phones and up.
     const MIN_RAM: u64 = if cfg!(target_os = "ios") { 7 } else { 8 } * 1024 * 1024 * 1024;
     match cpu {
-        Cpu::AppleSilicon | Cpu::Intel if physical_ram_bytes >= MIN_RAM - 64 * 1024 * 1024 => {
+        Cpu::AppleSilicon | Cpu::Intel | Cpu::Linux
+            if physical_ram_bytes >= MIN_RAM - 64 * 1024 * 1024 =>
+        {
             Some(&MUESLI_2B_V12)
         }
         _ => None,
@@ -213,6 +219,8 @@ mod tests {
             Cpu::AppleSilicon
         } else if cfg!(all(target_os = "macos", target_arch = "x86_64")) {
             Cpu::Intel
+        } else if cfg!(target_os = "linux") {
+            Cpu::Linux
         } else {
             Cpu::Other
         };

@@ -418,7 +418,24 @@
         "cancel": "रद्द करें",
         "close": "वापस",
         "secure": "Secure Input चालू रहते शॉर्टकट कैप्चर उपलब्ध नहीं है। पासवर्ड फ़ील्ड से बाहर जाएँ या Secure Keyboard Entry बंद करें, फिर से कोशिश करें।",
-        "failed": "शॉर्टकट कैप्चर शुरू नहीं हो सका। ऐक्सेसिबिलिटी अनुमति जाँचें और फिर से कोशिश करें।"
+        "failed": "शॉर्टकट कैप्चर शुरू नहीं हो सका। ऐक्सेसिबिलिटी अनुमति जाँचें और फिर से कोशिश करें।",
+        "portalConfigure": "कंपोज़िटर में कॉन्फ़िगर करें",
+        "portalHint": "शॉर्टकट डेस्कटॉप के GlobalShortcuts पोर्टल में पंजीकृत होते हैं और input समूह अनुमति के बिना सभी Wayland विंडो में काम करते हैं।",
+        "compositorCliTitle": "{{compositor}} कॉन्फ़िगरेशन में बाँधें",
+        "compositorCliHelp": "Wispr Bro को बैकग्राउंड की-लिसनर के बिना चलाने के लिए यह बाइंडिंग अपने कंपोज़िटर कॉन्फ़िगरेशन में जोड़ें।",
+        "compositorCliUnsupported": "इस क्रिया के लिए अलग CLI फ़्लैग नहीं है। XDG Portal या evdev मोड चुनें, या Flow Bar इस्तेमाल करें।",
+        "copyCommand": "कमांड कॉपी करें",
+        "copiedCommand": "Copied"
+      },
+      "linuxBackend": {
+        "label": "Linux शॉर्टकट बैकएंड",
+        "hint": "सक्रिय: {{active}} ({{compositor}})। Auto पहले XDG Portal, फिर evdev (/dev/input), X11 और अंत में Compositor CLI चुनता है।",
+        "options": {
+          "auto": "Auto (Portal → evdev → X11 → CLI)",
+          "portal": "XDG Desktop Portal (Wayland)",
+          "evdev": "evdev (/dev/input समूह)",
+          "compositor_cli": "Compositor CLI (मैन्युअल बाइंडिंग)"
+        }
       },
       "actions": {
         "dictate": "दबाकर बोलें",
@@ -2168,6 +2185,7 @@
       "title": "अपना शॉर्टकट जाँचें",
       "instruction": "अपने कीबोर्ड पर fn कुंजी (🌐) दबाए रखें। दबाए रखने पर नीचे वाली कुंजी जल उठती है।",
       "fallbackInstruction": "Control और Option को एक साथ दबाए रखें। दबाए रखने पर नीचे वाली कुंजियाँ जल उठती हैं।",
+      "fallbackInstructionLinux": "अपना कॉन्फ़िगर किया हुआ डिक्टेशन शॉर्टकट दबाकर रखें। नीचे की कुंजियाँ दबाए रखने तक चमकेंगी।",
       "unboundInstruction": "कोई श्रुतलेख शॉर्टकट सेट नहीं है। एक चुनने के लिए “शॉर्टकट संपादित करें” इस्तेमाल करें।",
       "keyLabel": "fn कुंजी",
       "fallbackKeyLabel": "Control और Option",
@@ -2184,6 +2202,7 @@
           "choice": "Wispr Bro कुंजी दबाना नहीं देख पा रहा",
           "title": "Wispr Bro अभी कुंजी दबाना नहीं देख पा रहा",
           "body": "आम तौर पर इसका मतलब है कि Wispr Bro के लिए ऐक्सेसिबिलिटी चालू नहीं है। इसे सिस्टम सेटिंग्ज़ में चालू करें, फिर वापस आकर “फिर से कोशिश करें” दबाएँ।",
+          "bodyLinux": "Linux में वैश्विक शॉर्टकट /dev/input से कुंजियाँ पढ़ते हैं। अपने उपयोगकर्ता को input समूह में जोड़ें (`sudo usermod -aG input $USER`), लॉग आउट करके फिर लॉग इन करें, फिर दोबारा कोशिश करें।",
           "action": "ऐक्सेसिबिलिटी सेटिंग्ज़ खोलें"
         },
         "secure_input": {
@@ -2363,6 +2382,10 @@
       "checkAgain": "फिर से जाँचें",
       "relaunch": "पूरा करने के लिए फिर से खोलें",
       "close": "बंद करें",
+      "linuxCompositorTitle": "विकल्प 1: डेस्कटॉप शॉर्टकट बाँधें (Wayland पर अनुशंसित)",
+      "linuxCompositorBody": "अतिरिक्त अनुमति के बिना डिक्टेशन टॉगल करने के लिए डेस्कटॉप या विंडो मैनेजर (Hyprland, Sway, GNOME, KDE) में कोई कुंजी बाँधें:",
+      "linuxInputTitle": "विकल्प 2: अंतर्निहित वैश्विक शॉर्टकट चालू करें",
+      "linuxInputBody": "Wispr Bro को सीधे /dev/input से शॉर्टकट सुनने देने के लिए अपने उपयोगकर्ता को input समूह में जोड़ें, फिर लॉग आउट करके वापस लॉग इन करें:",
       "status": {
         "healthy": "आपका शॉर्टकट काम कर रहा है।",
         "lost": "अभी काम नहीं कर रहा",
@@ -3186,6 +3209,47 @@
         "update_this": "इस Mac पर Wispr Bro अपडेट करें: आपके iPhone में सिंक का नया संस्करण है। फिर दोबारा पेयर करें।",
         "version": "आपके Mac और iPhone पर Wispr Bro के संस्करण अलग हैं। दोनों को अपडेट करें, फिर दोबारा पेयर करें।",
         "failed": "पेयरिंग पूरी नहीं हुई। अपने iPhone पर मेरा Mac ढूँढें से फिर से शुरू करें।"
+      }
+    }
+  },
+  "linux": {
+    "overrides": {
+      "history": {
+        "empty": {
+          "body": "किसी भी ऐप में अपना डिक्टेशन शॉर्टकट दबाकर रखें और बोलना शुरू करें। आपके सभी डिक्टेशन इसी कंप्यूटर पर यहाँ सहेजे जाते हैं।"
+        }
+      },
+      "home": {
+        "cards": {
+          "dictateQuietly": {
+            "body": "किसी भी ऐप में अपना डिक्टेशन शॉर्टकट दबाकर रखें, लिखने के लिए बोलें और फिर छोड़ दें। {{appName}} कर्सर की जगह पर साफ़ टेक्स्ट रखता है।"
+          }
+        },
+        "nameEditor": {
+          "hint": "Shown only on this computer."
+        }
+      },
+      "settingsModal": {
+        "hotkeys": {
+          "secureInputHelp": "Wayland पर वैश्विक शॉर्टकट XDG Desktop Portal, evdev (/dev/input), X11 या compositor CLI बाइंडिंग का उपयोग करते हैं।"
+        },
+        "privacy": {
+          "promise": {
+            "local": "Your dictation and data stay on this computer."
+          }
+        }
+      },
+      "insights": {
+        "voice": {
+          "footnote_one": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer.",
+          "footnote_other": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer."
+        }
+      },
+      "shortcutHealth": {
+        "sheet": {
+          "introPermission": "Wispr Bro अभी /dev/input नहीं पढ़ सकता। `wispr-bro --toggle-transcription` चलाने के लिए डेस्कटॉप शॉर्टकट इस्तेमाल करें या नीचे input समूह की पहुँच दें।",
+          "introStopped": "Wispr Bro का कीबोर्ड लिसनर नहीं चल रहा। `wispr-bro --toggle-transcription` चलाने के लिए डेस्कटॉप शॉर्टकट इस्तेमाल करें या नीचे input समूह की पहुँच दें।"
+        }
       }
     }
   },

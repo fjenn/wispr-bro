@@ -417,7 +417,24 @@
         "cancel": "キャンセル",
         "close": "戻る",
         "secure": "セキュア入力が有効な間は、ショートカットを記録できません。パスワードフィールドから移動するか、「セキュアキーボード入力」をオフにしてから、もう一度お試しください。",
-        "failed": "ショートカットの記録を開始できませんでした。アクセシビリティの許可を確認して、もう一度お試しください。"
+        "failed": "ショートカットの記録を開始できませんでした。アクセシビリティの許可を確認して、もう一度お試しください。",
+        "portalConfigure": "コンポジターで設定",
+        "portalHint": "ショートカットはデスクトップの GlobalShortcuts ポータルに登録され、input グループの権限なしで Wayland のすべてのウィンドウで機能します。",
+        "compositorCliTitle": "{{compositor}} の設定で割り当て",
+        "compositorCliHelp": "バックグラウンドのキーリスナーなしで Wispr Bro を起動するには、この割り当てをコンポジターの設定に追加してください。",
+        "compositorCliUnsupported": "この操作には専用の CLI フラグがありません。XDG Portal または evdev モードに切り替えるか、Flow Bar を使用してください。",
+        "copyCommand": "コマンドをコピー",
+        "copiedCommand": "Copied"
+      },
+      "linuxBackend": {
+        "label": "Linux ショートカットバックエンド",
+        "hint": "有効: {{active}}（{{compositor}}）。自動では XDG Portal、evdev（/dev/input）、X11、コンポジター CLI の順に選択します。",
+        "options": {
+          "auto": "自動（Portal → evdev → X11 → CLI）",
+          "portal": "XDG Desktop Portal（Wayland）",
+          "evdev": "evdev（/dev/input グループ）",
+          "compositor_cli": "コンポジター CLI（手動割り当て）"
+        }
       },
       "actions": {
         "dictate": "押しながら話す",
@@ -2088,6 +2105,7 @@
       "title": "ショートカットをテスト",
       "instruction": "キーボードの fn キー（🌐）を押したままにしてください。押している間、下のキーが点灯します。",
       "fallbackInstruction": "Control キーと Option キーを同時に押したままにしてください。押している間、下のキーが点灯します。",
+      "fallbackInstructionLinux": "設定したディクテーションショートカットを長押ししてください。押している間、下のキーが点灯します。",
       "unboundInstruction": "音声入力のショートカットが設定されていません。「ショートカットを編集」で設定してください。",
       "keyLabel": "fn キー",
       "fallbackKeyLabel": "Control と Option",
@@ -2104,6 +2122,7 @@
           "choice": "Wispr Bro がキー操作を検知できない",
           "title": "Wispr Bro はまだキー操作を検知できません",
           "body": "多くの場合、Wispr Bro のアクセシビリティがオンになっていないことが原因です。システム設定でオンにしてから戻り、「もう一度試す」を押してください。",
+          "bodyLinux": "Linux ではグローバルショートカットが /dev/input からキーを読み取ります。ユーザーを input グループに追加し（`sudo usermod -aG input $USER`）、ログアウトして再ログインしてから、もう一度お試しください。",
           "action": "アクセシビリティ設定を開く"
         },
         "secure_input": {
@@ -2271,6 +2290,10 @@
       "checkAgain": "もう一度確認",
       "relaunch": "再起動して完了",
       "close": "閉じる",
+      "linuxCompositorTitle": "オプション 1: デスクトップショートカットを割り当てる（Wayland で推奨）",
+      "linuxCompositorBody": "追加の権限なしでディクテーションを切り替えるには、デスクトップまたはウィンドウマネージャー（Hyprland、Sway、GNOME、KDE）で任意のキーを割り当てます:",
+      "linuxInputTitle": "オプション 2: 組み込みのグローバルショートカットを有効にする",
+      "linuxInputBody": "Wispr Bro が /dev/input から直接ショートカットを受け取れるよう、ユーザーを input グループに追加し、ログアウトして再ログインしてください:",
       "status": {
         "healthy": "ショートカットは機能しています。",
         "lost": "まだ機能していません",
@@ -3081,6 +3104,46 @@
         "update_this": "この Mac の Wispr Bro をアップデートしてください。iPhone はより新しいバージョンの同期を使用しています。その後、もう一度ペアリングしてください。",
         "version": "Mac と iPhone の Wispr Bro のバージョンが異なります。両方をアップデートしてから、もう一度ペアリングしてください。",
         "failed": "ペアリングが完了しませんでした。iPhone の「Mac を探す」からやり直してください。"
+      }
+    }
+  },
+  "linux": {
+    "overrides": {
+      "history": {
+        "empty": {
+          "body": "どのアプリでもディクテーションショートカットを長押しして話し始めてください。ディクテーションはすべてこのコンピューターに保存されます。"
+        }
+      },
+      "home": {
+        "cards": {
+          "dictateQuietly": {
+            "body": "どのアプリでもディクテーションショートカットを長押しし、書きたい内容を話してから離してください。{{appName}} がカーソル位置に整ったテキストを入力します。"
+          }
+        },
+        "nameEditor": {
+          "hint": "Shown only on this computer."
+        }
+      },
+      "settingsModal": {
+        "hotkeys": {
+          "secureInputHelp": "グローバルショートカットは Wayland では XDG Desktop Portal、evdev（/dev/input）、X11、またはコンポジター CLI の割り当てを使用します。"
+        },
+        "privacy": {
+          "promise": {
+            "local": "Your dictation and data stay on this computer."
+          }
+        }
+      },
+      "insights": {
+        "voice": {
+          "footnote_other": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer."
+        }
+      },
+      "shortcutHealth": {
+        "sheet": {
+          "introPermission": "Wispr Bro はまだ /dev/input を読み取れません。デスクトップショートカットで `wispr-bro --toggle-transcription` を実行するか、下で input グループへのアクセスを許可してください。",
+          "introStopped": "Wispr Bro のキーボードリスナーが動作していません。デスクトップショートカットで `wispr-bro --toggle-transcription` を実行するか、下で input グループへのアクセスを許可してください。"
+        }
       }
     }
   },

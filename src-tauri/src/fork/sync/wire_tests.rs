@@ -718,6 +718,7 @@ fn pairings_are_kept_outside_the_database_and_private() {
     assert!(Peers::load(dir.path()).all().is_empty());
 }
 
+#[cfg(any(target_os = "macos", target_os = "ios"))]
 #[test]
 fn a_macs_service_name_carries_its_id_and_its_name() {
     use super::super::auto::{parse_service, service_name};
@@ -744,6 +745,7 @@ fn a_macs_service_name_carries_its_id_and_its_name() {
 
 /// Advertise, find, connect, pair and sync through Network.framework on
 /// this Mac: the transport the apps use, with both ends in one process.
+#[cfg(any(target_os = "macos", target_os = "ios"))]
 #[test]
 fn pairing_and_a_session_over_the_real_local_network() {
     use super::super::net::{self, Event};

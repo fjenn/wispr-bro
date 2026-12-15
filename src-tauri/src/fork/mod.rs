@@ -57,6 +57,7 @@ pub mod onboarding;
 #[cfg(test)]
 mod perf_bench;
 pub mod pill;
+pub mod platform;
 pub mod recovery;
 pub mod restore;
 pub mod scratchpad;
@@ -726,6 +727,8 @@ macro_rules! fork_specta_builder {
                 commands::hotkeys::fork_shortcut_open_accessibility,
                 commands::hotkeys::fork_shortcut_reset_permission::<$runtime>,
                 commands::hotkeys::fork_shortcut_relaunch::<$runtime>,
+                commands::hotkeys::fork_linux_shortcuts_status::<$runtime>,
+                commands::hotkeys::fork_rebind_linux_shortcuts::<$runtime>,
                 commands::onboarding::fork_checklist_mark::<$runtime>,
                 commands::onboarding::fork_spotlight_start,
                 commands::onboarding::fork_spotlight_stop,

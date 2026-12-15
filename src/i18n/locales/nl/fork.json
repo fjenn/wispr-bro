@@ -418,7 +418,24 @@
         "cancel": "Annuleer",
         "close": "Terug",
         "secure": "Toetscombinaties opnemen kan niet zolang beveiligde invoer actief is. Verlaat het wachtwoordveld of zet “Beveiligde toetsenbordinvoer” uit en probeer het opnieuw.",
-        "failed": "Kan het opnemen van toetscombinaties niet starten. Controleer de toestemming voor Toegankelijkheid en probeer het opnieuw."
+        "failed": "Kan het opnemen van toetscombinaties niet starten. Controleer de toestemming voor Toegankelijkheid en probeer het opnieuw.",
+        "portalConfigure": "Configureren in compositor",
+        "portalHint": "Sneltoetsen worden geregistreerd via de GlobalShortcuts-portal van je desktop en werken in alle Wayland-vensters zonder toegang tot de input-groep.",
+        "compositorCliTitle": "Koppelen in {{compositor}}-configuratie",
+        "compositorCliHelp": "Voeg deze koppeling toe aan de configuratie van je compositor om Wispr Bro te starten zonder toetsenbordlistener op de achtergrond.",
+        "compositorCliUnsupported": "Voor deze actie is geen zelfstandige CLI-optie. Schakel over naar XDG Portal of evdev, of gebruik Flow Bar.",
+        "copyCommand": "Opdracht kopiëren",
+        "copiedCommand": "Copied"
+      },
+      "linuxBackend": {
+        "label": "Linux shortcut backend",
+        "hint": "Active: {{active}} ({{compositor}}). Auto selects XDG Portal, then evdev (/dev/input), then X11, then Compositor CLI.",
+        "options": {
+          "auto": "Auto (Portal → evdev → X11 → CLI)",
+          "portal": "XDG Desktop Portal (Wayland)",
+          "evdev": "evdev (/dev/input group)",
+          "compositor_cli": "Compositor CLI (manual keybind)"
+        }
       },
       "actions": {
         "dictate": "Ingedrukt houden om te praten",
@@ -2168,6 +2185,7 @@
       "title": "Test je toetscombinatie",
       "instruction": "Houd de fn-toets (🌐) op je toetsenbord ingedrukt. De toets hieronder licht op zolang je hem vasthoudt.",
       "fallbackInstruction": "Houd Control en Option tegelijk ingedrukt. De toetsen hieronder lichten op zolang je ze vasthoudt.",
+      "fallbackInstructionLinux": "Press and hold Ctrl and Alt together. The keys below light up while you hold them.",
       "unboundInstruction": "Er is geen toetscombinatie voor dicteren ingesteld. Kies er een met “Wijzig toetscombinatie”.",
       "keyLabel": "De fn-toets",
       "fallbackKeyLabel": "Control en Option",
@@ -2184,6 +2202,7 @@
           "choice": "Wispr Bro ziet geen toetsaanslagen",
           "title": "Wispr Bro ziet nog geen toetsaanslagen",
           "body": "Meestal betekent dit dat Toegankelijkheid niet aanstaat voor Wispr Bro. Zet het aan in Systeeminstellingen, kom terug en klik op “Probeer opnieuw”.",
+          "bodyLinux": "On Linux, global shortcuts read from /dev/input. Add your user to the input group (`sudo usermod -aG input $USER`), log out and back in, then press Try again.",
           "action": "Open instellingen voor Toegankelijkheid"
         },
         "secure_input": {
@@ -2363,6 +2382,10 @@
       "checkAgain": "Controleer opnieuw",
       "relaunch": "Start opnieuw om te voltooien",
       "close": "Sluit",
+      "linuxCompositorTitle": "Option 1: Bind a desktop shortcut (recommended on Wayland)",
+      "linuxCompositorBody": "Bind any key in your desktop or window manager (Hyprland, Sway, GNOME, KDE) to toggle dictation without extra permissions:",
+      "linuxInputTitle": "Option 2: Enable built-in global shortcuts",
+      "linuxInputBody": "To let Wispr Bro listen for shortcuts directly from /dev/input, add your user to the input group, then log out and back in:",
       "status": {
         "healthy": "Je toetscombinatie werkt.",
         "lost": "Werkt nog niet",
@@ -3186,6 +3209,47 @@
         "update_this": "Werk Wispr Bro bij op deze Mac: je iPhone draait een nieuwere versie van synchronisatie. Koppel daarna opnieuw.",
         "version": "Wispr Bro op je Mac en op je iPhone hebben verschillende versies. Werk beide bij en koppel dan opnieuw.",
         "failed": "Koppelen is niet afgerond. Begin opnieuw op je iPhone via 'Zoek mijn Mac'."
+      }
+    }
+  },
+  "linux": {
+    "overrides": {
+      "history": {
+        "empty": {
+          "body": "Hold Ctrl + Alt in any app and start talking. Every dictation is kept here, on this computer."
+        }
+      },
+      "home": {
+        "cards": {
+          "dictateQuietly": {
+            "body": "Hold Ctrl + Alt in any app, say what you want to write and let go. {{appName}} puts clean text where your cursor is."
+          }
+        },
+        "nameEditor": {
+          "hint": "Shown only on this computer."
+        }
+      },
+      "settingsModal": {
+        "hotkeys": {
+          "secureInputHelp": "Global shortcuts use the XDG Desktop Portal on Wayland, /dev/input (evdev), X11, or compositor CLI binds."
+        },
+        "privacy": {
+          "promise": {
+            "local": "Your dictation and data stay on this computer."
+          }
+        }
+      },
+      "insights": {
+        "voice": {
+          "footnote_one": "Worked out on this computer from your latest dictation. Nothing leaves your computer.",
+          "footnote_other": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer."
+        }
+      },
+      "shortcutHealth": {
+        "sheet": {
+          "introPermission": "Wispr Bro cannot read /dev/input yet. Use your desktop shortcut to run wispr-bro --toggle-transcription, or grant input group access below.",
+          "introStopped": "Wispr Bro's keyboard listener is not running. Use your desktop shortcut to run wispr-bro --toggle-transcription, or grant input group access below."
+        }
       }
     }
   },

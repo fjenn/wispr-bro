@@ -419,7 +419,24 @@
         "cancel": "Annulla",
         "close": "Indietro",
         "secure": "Non puoi registrare abbreviazioni mentre l’inserimento sicuro è attivo. Esci dal campo della password o disattiva l’inserimento sicuro da tastiera, poi riprova.",
-        "failed": "Impossibile avviare la registrazione dell’abbreviazione. Verifica l’autorizzazione Accessibilità e riprova."
+        "failed": "Impossibile avviare la registrazione dell’abbreviazione. Verifica l’autorizzazione Accessibilità e riprova.",
+        "portalConfigure": "Configura nel compositor",
+        "portalHint": "Le scorciatoie vengono registrate tramite il portale GlobalShortcuts del desktop e funzionano in tutte le finestre Wayland senza permessi per il gruppo input.",
+        "compositorCliTitle": "Associa nella configurazione di {{compositor}}",
+        "compositorCliHelp": "Aggiungi questa associazione alla configurazione del compositor per avviare Wispr Bro senza un ascolto dei tasti in background.",
+        "compositorCliUnsupported": "Questa azione non ha un flag CLI autonomo. Passa al portale XDG o alla modalità evdev, oppure usa Flow Bar.",
+        "copyCommand": "Copia comando",
+        "copiedCommand": "Copied"
+      },
+      "linuxBackend": {
+        "label": "Backend scorciatoie Linux",
+        "hint": "Attivo: {{active}} ({{compositor}}). Automatico sceglie il portale XDG, poi evdev (/dev/input), X11 e infine la CLI del compositor.",
+        "options": {
+          "auto": "Automatico (Portal → evdev → X11 → CLI)",
+          "portal": "XDG Desktop Portal (Wayland)",
+          "evdev": "evdev (gruppo /dev/input)",
+          "compositor_cli": "CLI compositor (associazione manuale)"
+        }
       },
       "actions": {
         "dictate": "Tieni premuto per parlare",
@@ -2248,6 +2265,7 @@
       "title": "Prova l’abbreviazione",
       "instruction": "Tieni premuto il tasto fn (🌐) sulla tastiera. Il tasto qui sotto si illumina mentre lo tieni premuto.",
       "fallbackInstruction": "Tieni premuti insieme Controllo e Opzione. I tasti qui sotto si illuminano mentre li tieni premuti.",
+      "fallbackInstructionLinux": "Tieni premuta la scorciatoia di dettatura configurata. I tasti qui sotto si illuminano finché la tieni premuta.",
       "unboundInstruction": "Nessuna abbreviazione di dettatura impostata. Usa Modifica abbreviazione per sceglierne una.",
       "keyLabel": "Il tasto fn",
       "fallbackKeyLabel": "Controllo e Opzione",
@@ -2264,6 +2282,7 @@
           "choice": "Wispr Bro non vede i tasti premuti",
           "title": "Wispr Bro non vede ancora i tasti premuti",
           "body": "Di solito significa che Accessibilità non è attiva per Wispr Bro. Attivala in Impostazioni di Sistema, poi torna qui e premi Riprova.",
+          "bodyLinux": "Su Linux, le scorciatoie globali leggono i tasti da /dev/input. Aggiungi il tuo utente al gruppo input (`sudo usermod -aG input $USER`), esci e accedi di nuovo, quindi riprova.",
           "action": "Apri impostazioni Accessibilità"
         },
         "secure_input": {
@@ -2455,6 +2474,10 @@
       "checkAgain": "Controlla di nuovo",
       "relaunch": "Riavvia per completare",
       "close": "Chiudi",
+      "linuxCompositorTitle": "Opzione 1: associa una scorciatoia desktop (consigliato su Wayland)",
+      "linuxCompositorBody": "Associa un tasto nel desktop o nel gestore finestre (Hyprland, Sway, GNOME, KDE) per attivare/disattivare la dettatura senza permessi aggiuntivi:",
+      "linuxInputTitle": "Opzione 2: abilita le scorciatoie globali integrate",
+      "linuxInputBody": "Per consentire a Wispr Bro di rilevare le scorciatoie direttamente da /dev/input, aggiungi il tuo utente al gruppo input, quindi esci e accedi di nuovo:",
       "status": {
         "healthy": "L’abbreviazione funziona.",
         "lost": "Non funziona ancora",
@@ -3291,6 +3314,48 @@
         "update_this": "Aggiorna Wispr Bro su questo Mac: l’iPhone usa una versione della sincronizzazione più recente. Poi abbinali di nuovo.",
         "version": "Wispr Bro ha versioni diverse sul Mac e sull’iPhone. Aggiornali entrambi, poi abbinali di nuovo.",
         "failed": "L’abbinamento non è stato completato. Ricomincia sull’iPhone da Trova il mio Mac."
+      }
+    }
+  },
+  "linux": {
+    "overrides": {
+      "history": {
+        "empty": {
+          "body": "Tieni premuta la scorciatoia di dettatura in qualsiasi app e inizia a parlare. Tutti i dettati vengono conservati qui, su questo computer."
+        }
+      },
+      "home": {
+        "cards": {
+          "dictateQuietly": {
+            "body": "Tieni premuta la scorciatoia di dettatura in qualsiasi app, pronuncia ciò che vuoi scrivere e rilasciala. {{appName}} inserisce il testo corretto dove si trova il cursore."
+          }
+        },
+        "nameEditor": {
+          "hint": "Shown only on this computer."
+        }
+      },
+      "settingsModal": {
+        "hotkeys": {
+          "secureInputHelp": "Su Wayland, le scorciatoie globali usano XDG Desktop Portal, evdev (/dev/input), X11 o associazioni CLI del compositor."
+        },
+        "privacy": {
+          "promise": {
+            "local": "Your dictation and data stay on this computer."
+          }
+        }
+      },
+      "insights": {
+        "voice": {
+          "footnote_one": "Worked out on this computer from your latest dictation. Nothing leaves your computer.",
+          "footnote_many": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer.",
+          "footnote_other": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer."
+        }
+      },
+      "shortcutHealth": {
+        "sheet": {
+          "introPermission": "Wispr Bro non può ancora leggere /dev/input. Usa la scorciatoia desktop per eseguire `wispr-bro --toggle-transcription` oppure concedi l’accesso al gruppo input qui sotto.",
+          "introStopped": "Il listener della tastiera di Wispr Bro non è attivo. Usa la scorciatoia desktop per eseguire `wispr-bro --toggle-transcription` oppure concedi l’accesso al gruppo input qui sotto."
+        }
       }
     }
   },

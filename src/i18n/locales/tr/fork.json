@@ -418,7 +418,24 @@
         "cancel": "Vazgeç",
         "close": "Geri",
         "secure": "Güvenli Giriş etkinken kestirme yakalanamaz. Parola alanından çıkın veya Güvenli Klavye Girişi’ni kapatıp yeniden deneyin.",
-        "failed": "Kestirme yakalama başlatılamadı. Erişilebilirlik iznini denetleyip yeniden deneyin."
+        "failed": "Kestirme yakalama başlatılamadı. Erişilebilirlik iznini denetleyip yeniden deneyin.",
+        "portalConfigure": "Compositor’da yapılandır",
+        "portalHint": "Kısayollar masaüstünün GlobalShortcuts portalına kaydedilir ve input grubu izni olmadan tüm Wayland pencerelerinde çalışır.",
+        "compositorCliTitle": "{{compositor}} yapılandırmasında bağla",
+        "compositorCliHelp": "Wispr Bro’yu arka planda tuş dinleyicisi olmadan tetiklemek için bu bağlamayı compositor yapılandırmasına ekleyin.",
+        "compositorCliUnsupported": "Bu eylemin bağımsız bir CLI bayrağı yok. XDG Portal veya evdev moduna geçin ya da Flow Bar’ı kullanın.",
+        "copyCommand": "Komutu kopyala",
+        "copiedCommand": "Copied"
+      },
+      "linuxBackend": {
+        "label": "Linux kısayol arka ucu",
+        "hint": "Etkin: {{active}} ({{compositor}}). Otomatik seçim önce XDG Portal, sonra evdev (/dev/input), X11 ve son olarak Compositor CLI kullanır.",
+        "options": {
+          "auto": "Otomatik (Portal → evdev → X11 → CLI)",
+          "portal": "XDG Desktop Portal (Wayland)",
+          "evdev": "evdev (/dev/input grubu)",
+          "compositor_cli": "Compositor CLI (elle tuş bağlama)"
+        }
       },
       "actions": {
         "dictate": "Basılı tut ve konuş",
@@ -2168,6 +2185,7 @@
       "title": "Kestirmenizi test edin",
       "instruction": "Klavyenizdeki fn tuşunu (🌐) basılı tutun. Siz basılı tuttukça aşağıdaki tuş yanar.",
       "fallbackInstruction": "Control ve Option tuşlarını birlikte basılı tutun. Siz basılı tuttukça aşağıdaki tuşlar yanar.",
+      "fallbackInstructionLinux": "Yapılandırılmış dikte kısayolunu basılı tutun. Aşağıdaki tuşlar basılı tuttuğunuz sürece yanar.",
       "unboundInstruction": "Dikte kestirmesi ayarlanmamış. Bir kestirme seçmek için Kestirmeyi Düzenle’yi kullanın.",
       "keyLabel": "fn tuşu",
       "fallbackKeyLabel": "Control ve Option",
@@ -2184,6 +2202,7 @@
           "choice": "Wispr Bro tuş basışlarını göremiyor",
           "title": "Wispr Bro henüz tuş basışlarını göremiyor",
           "body": "Bu genellikle Wispr Bro için Erişilebilirlik’in açık olmadığı anlamına gelir. Sistem Ayarları’nda açın, sonra buraya dönüp Yeniden Dene’ye basın.",
+          "bodyLinux": "Linux’ta genel kısayollar tuşları /dev/input üzerinden okur. Kullanıcınızı input grubuna ekleyin (`sudo usermod -aG input $USER`), oturumu kapatıp yeniden açın ve tekrar deneyin.",
           "action": "Erişilebilirlik Ayarlarını Aç"
         },
         "secure_input": {
@@ -2363,6 +2382,10 @@
       "checkAgain": "Yeniden Denetle",
       "relaunch": "Bitirmek İçin Yeniden Başlat",
       "close": "Kapat",
+      "linuxCompositorTitle": "Seçenek 1: Masaüstü kısayolu bağla (Wayland için önerilir)",
+      "linuxCompositorBody": "Ek izinler olmadan dikteyi açıp kapatmak için masaüstünüzde veya pencere yöneticinizde (Hyprland, Sway, GNOME, KDE) bir tuş bağlayın:",
+      "linuxInputTitle": "Seçenek 2: Yerleşik genel kısayolları etkinleştir",
+      "linuxInputBody": "Wispr Bro’nun kısayolları doğrudan /dev/input üzerinden dinlemesi için kullanıcınızı input grubuna ekleyin, sonra oturumu kapatıp yeniden açın:",
       "status": {
         "healthy": "Kestirmeniz çalışıyor.",
         "lost": "Henüz çalışmıyor",
@@ -3186,6 +3209,47 @@
         "update_this": "Bu Mac’teki Wispr Bro’yu güncelleyin: iPhone’unuz daha yeni bir eşzamanlama sürümü kullanıyor. Ardından yeniden eşleştirin.",
         "version": "Mac’inizdeki ve iPhone’unuzdaki Wispr Bro sürümleri farklı. İkisini de güncelleyin, ardından yeniden eşleştirin.",
         "failed": "Eşleştirme tamamlanmadı. iPhone’unuzda Mac’imi bul’dan yeniden başlayın."
+      }
+    }
+  },
+  "linux": {
+    "overrides": {
+      "history": {
+        "empty": {
+          "body": "Hold Ctrl + Alt in any app and start talking. Every dictation is kept here, on this computer."
+        }
+      },
+      "home": {
+        "cards": {
+          "dictateQuietly": {
+            "body": "Hold Ctrl + Alt in any app, say what you want to write and let go. {{appName}} puts clean text where your cursor is."
+          }
+        },
+        "nameEditor": {
+          "hint": "Shown only on this computer."
+        }
+      },
+      "settingsModal": {
+        "hotkeys": {
+          "secureInputHelp": "Genel kısayollar Wayland’da XDG Desktop Portal, evdev (/dev/input), X11 veya compositor CLI bağlamalarını kullanır."
+        },
+        "privacy": {
+          "promise": {
+            "local": "Your dictation and data stay on this computer."
+          }
+        }
+      },
+      "insights": {
+        "voice": {
+          "footnote_one": "Worked out on this computer from your latest dictation. Nothing leaves your computer.",
+          "footnote_other": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer."
+        }
+      },
+      "shortcutHealth": {
+        "sheet": {
+          "introPermission": "Wispr Bro henüz /dev/input’ı okuyamıyor. `wispr-bro --toggle-transcription` komutunu çalıştırmak için masaüstü kısayolunu kullanın veya aşağıdan input grubu erişimi verin.",
+          "introStopped": "Wispr Bro’nun klavye dinleyicisi çalışmıyor. `wispr-bro --toggle-transcription` komutunu çalıştırmak için masaüstü kısayolunu kullanın veya aşağıdan input grubu erişimi verin."
+        }
       }
     }
   },

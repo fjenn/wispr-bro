@@ -419,7 +419,24 @@
         "cancel": "Annuler",
         "close": "Retour",
         "secure": "La capture des raccourcis est indisponible tant que la saisie sécurisée est active. Quittez le champ de mot de passe ou désactivez la saisie clavier sécurisée, puis réessayez.",
-        "failed": "Impossible de lancer la capture du raccourci. Vérifiez l’autorisation Accessibilité et réessayez."
+        "failed": "Impossible de lancer la capture du raccourci. Vérifiez l’autorisation Accessibilité et réessayez.",
+        "portalConfigure": "Configurer dans le compositeur",
+        "portalHint": "Les raccourcis sont enregistrés via le portail GlobalShortcuts de votre bureau et fonctionnent dans toutes les fenêtres Wayland sans accès au groupe input.",
+        "compositorCliTitle": "Associer dans la configuration {{compositor}}",
+        "compositorCliHelp": "Ajoutez cette liaison à la configuration de votre compositeur pour déclencher Wispr Bro sans écoute clavier en arrière-plan.",
+        "compositorCliUnsupported": "Cette action n’a pas d’option CLI autonome. Passez au portail XDG ou au mode evdev, ou utilisez la Flow Bar.",
+        "copyCommand": "Copier la commande",
+        "copiedCommand": "Copied"
+      },
+      "linuxBackend": {
+        "label": "Backend de raccourcis Linux",
+        "hint": "Actif : {{active}} ({{compositor}}). Le mode automatique choisit le portail XDG, puis evdev (/dev/input), X11 et enfin la CLI du compositeur.",
+        "options": {
+          "auto": "Automatique (Portail → evdev → X11 → CLI)",
+          "portal": "XDG Desktop Portal (Wayland)",
+          "evdev": "evdev (groupe /dev/input)",
+          "compositor_cli": "CLI du compositeur (liaison manuelle)"
+        }
       },
       "actions": {
         "dictate": "Maintenir pour parler",
@@ -2248,6 +2265,7 @@
       "title": "Testez votre raccourci",
       "instruction": "Maintenez la touche fn (🌐) de votre clavier. La touche ci-dessous s’allume tant que vous la maintenez.",
       "fallbackInstruction": "Maintenez Control et Option en même temps. Les touches ci-dessous s’allument tant que vous les maintenez.",
+      "fallbackInstructionLinux": "Maintenez le raccourci de dictée configuré. Les touches ci-dessous s’allument tant que vous le maintenez.",
       "unboundInstruction": "Aucun raccourci de dictée n’est défini. Utilisez Modifier le raccourci pour en choisir un.",
       "keyLabel": "La touche fn",
       "fallbackKeyLabel": "Control et Option",
@@ -2264,6 +2282,7 @@
           "choice": "Wispr Bro ne détecte pas les touches",
           "title": "Wispr Bro ne détecte pas encore les touches",
           "body": "En général, cela signifie que l’accès Accessibilité n’est pas activé pour Wispr Bro. Activez-le dans Réglages Système, puis revenez et cliquez sur Réessayer.",
+          "bodyLinux": "Sous Linux, les raccourcis globaux lisent les touches depuis /dev/input. Ajoutez votre compte au groupe input (`sudo usermod -aG input $USER`), déconnectez-vous puis reconnectez-vous, et réessayez.",
           "action": "Ouvrir les réglages Accessibilité"
         },
         "secure_input": {
@@ -2455,6 +2474,10 @@
       "checkAgain": "Vérifier de nouveau",
       "relaunch": "Relancer pour terminer",
       "close": "Fermer",
+      "linuxCompositorTitle": "Option 1 : associer un raccourci du bureau (recommandé sous Wayland)",
+      "linuxCompositorBody": "Associez une touche dans votre bureau ou gestionnaire de fenêtres (Hyprland, Sway, GNOME, KDE) pour activer/désactiver la dictée sans autorisation supplémentaire :",
+      "linuxInputTitle": "Option 2 : activer les raccourcis globaux intégrés",
+      "linuxInputBody": "Pour que Wispr Bro écoute les raccourcis directement depuis /dev/input, ajoutez votre compte au groupe input, puis déconnectez-vous et reconnectez-vous :",
       "status": {
         "healthy": "Votre raccourci fonctionne.",
         "lost": "Ne fonctionne pas encore",
@@ -3291,6 +3314,48 @@
         "update_this": "Mettez à jour Wispr Bro sur ce Mac : votre iPhone utilise une version plus récente de la synchronisation. Puis jumelez de nouveau.",
         "version": "Wispr Bro n’a pas la même version sur votre Mac et sur votre iPhone. Mettez les deux à jour, puis jumelez de nouveau.",
         "failed": "Le jumelage n’a pas abouti. Recommencez sur votre iPhone depuis Trouver mon Mac."
+      }
+    }
+  },
+  "linux": {
+    "overrides": {
+      "history": {
+        "empty": {
+          "body": "Maintenez votre raccourci de dictée dans n’importe quelle application et commencez à parler. Vos dictées sont conservées ici, sur cet ordinateur."
+        }
+      },
+      "home": {
+        "cards": {
+          "dictateQuietly": {
+            "body": "Maintenez votre raccourci de dictée dans n’importe quelle application, dictez votre texte puis relâchez-le. {{appName}} insère un texte propre à l’emplacement du curseur."
+          }
+        },
+        "nameEditor": {
+          "hint": "Shown only on this computer."
+        }
+      },
+      "settingsModal": {
+        "hotkeys": {
+          "secureInputHelp": "Sous Wayland, les raccourcis globaux utilisent le portail XDG Desktop, evdev (/dev/input), X11 ou les liaisons CLI du compositeur."
+        },
+        "privacy": {
+          "promise": {
+            "local": "Your dictation and data stay on this computer."
+          }
+        }
+      },
+      "insights": {
+        "voice": {
+          "footnote_one": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer.",
+          "footnote_many": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer.",
+          "footnote_other": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer."
+        }
+      },
+      "shortcutHealth": {
+        "sheet": {
+          "introPermission": "Wispr Bro ne peut pas encore lire /dev/input. Utilisez le raccourci du bureau pour lancer `wispr-bro --toggle-transcription` ou accordez l’accès au groupe input ci-dessous.",
+          "introStopped": "Le clavier de Wispr Bro n’est pas actif. Utilisez le raccourci du bureau pour lancer `wispr-bro --toggle-transcription` ou accordez l’accès au groupe input ci-dessous."
+        }
       }
     }
   },

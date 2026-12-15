@@ -417,7 +417,24 @@
         "cancel": "Batalkan",
         "close": "Kembali",
         "secure": "Perekaman pintasan tidak tersedia saat Secure Input aktif. Tinggalkan bidang kata sandi atau matikan Secure Keyboard Entry, lalu coba lagi.",
-        "failed": "Tidak dapat memulai perekaman pintasan. Periksa izin Aksesibilitas dan coba lagi."
+        "failed": "Tidak dapat memulai perekaman pintasan. Periksa izin Aksesibilitas dan coba lagi.",
+        "portalConfigure": "Konfigurasikan di compositor",
+        "portalHint": "Pintasan didaftarkan melalui portal GlobalShortcuts desktop agar berfungsi di semua jendela Wayland tanpa izin grup input.",
+        "compositorCliTitle": "Ikat di konfigurasi {{compositor}}",
+        "compositorCliHelp": "Tambahkan ikatan ini ke konfigurasi compositor agar Wispr Bro aktif tanpa pendengar tombol di latar belakang.",
+        "compositorCliUnsupported": "Tindakan ini tidak memiliki flag CLI tersendiri. Beralihlah ke Portal XDG atau mode evdev, atau gunakan Flow Bar.",
+        "copyCommand": "Salin perintah",
+        "copiedCommand": "Copied"
+      },
+      "linuxBackend": {
+        "label": "Backend pintasan Linux",
+        "hint": "Aktif: {{active}} ({{compositor}}). Otomatis memilih Portal XDG, lalu evdev (/dev/input), X11, dan terakhir CLI compositor.",
+        "options": {
+          "auto": "Otomatis (Portal → evdev → X11 → CLI)",
+          "portal": "XDG Desktop Portal (Wayland)",
+          "evdev": "evdev (grup /dev/input)",
+          "compositor_cli": "CLI compositor (ikatan manual)"
+        }
       },
       "actions": {
         "dictate": "Tahan untuk berbicara",
@@ -2088,6 +2105,7 @@
       "title": "Uji pintasan Anda",
       "instruction": "Tekan dan tahan tombol fn (🌐) di papan ketik. Tombol di bawah menyala selama Anda menahannya.",
       "fallbackInstruction": "Tekan dan tahan Control dan Option bersamaan. Tombol di bawah menyala selama Anda menahannya.",
+      "fallbackInstructionLinux": "Tekan dan tahan pintasan dikte yang dikonfigurasi. Tombol di bawah menyala selama pintasan ditahan.",
       "unboundInstruction": "Belum ada pintasan dikte yang diatur. Gunakan Edit pintasan untuk memilihnya.",
       "keyLabel": "Tombol fn",
       "fallbackKeyLabel": "Control dan Option",
@@ -2104,6 +2122,7 @@
           "choice": "Wispr Bro tidak dapat melihat penekanan tombol",
           "title": "Wispr Bro belum dapat melihat penekanan tombol",
           "body": "Biasanya ini berarti Aksesibilitas belum dinyalakan untuk Wispr Bro. Nyalakan di Pengaturan Sistem, lalu kembali dan tekan Coba lagi.",
+          "bodyLinux": "Di Linux, pintasan global membaca tombol dari /dev/input. Tambahkan pengguna Anda ke grup input (`sudo usermod -aG input $USER`), keluar lalu masuk kembali, kemudian coba lagi.",
           "action": "Buka pengaturan Aksesibilitas"
         },
         "secure_input": {
@@ -2271,6 +2290,10 @@
       "checkAgain": "Periksa lagi",
       "relaunch": "Buka ulang untuk menyelesaikan",
       "close": "Tutup",
+      "linuxCompositorTitle": "Opsi 1: Ikat pintasan desktop (disarankan di Wayland)",
+      "linuxCompositorBody": "Ikat tombol apa pun di desktop atau pengelola jendela (Hyprland, Sway, GNOME, KDE) untuk mengaktifkan dikte tanpa izin tambahan:",
+      "linuxInputTitle": "Opsi 2: Aktifkan pintasan global bawaan",
+      "linuxInputBody": "Agar Wispr Bro mendengarkan pintasan langsung dari /dev/input, tambahkan pengguna Anda ke grup input, lalu keluar dan masuk kembali:",
       "status": {
         "healthy": "Pintasan Anda berfungsi.",
         "lost": "Belum berfungsi",
@@ -3081,6 +3104,46 @@
         "update_this": "Perbarui Wispr Bro di Mac ini: iPhone Anda menjalankan versi sinkronisasi yang lebih baru. Lalu pasangkan lagi.",
         "version": "Wispr Bro di Mac dan di iPhone Anda berbeda versi. Perbarui keduanya, lalu pasangkan lagi.",
         "failed": "Pemasangan tidak selesai. Mulai lagi di iPhone Anda dari Cari Mac saya."
+      }
+    }
+  },
+  "linux": {
+    "overrides": {
+      "history": {
+        "empty": {
+          "body": "Tekan dan tahan pintasan dikte Anda di aplikasi mana pun, lalu mulai berbicara. Semua dikte tersimpan di sini, di komputer ini."
+        }
+      },
+      "home": {
+        "cards": {
+          "dictateQuietly": {
+            "body": "Tekan dan tahan pintasan dikte Anda di aplikasi mana pun, ucapkan teks yang ingin ditulis, lalu lepaskan. {{appName}} menempatkan teks yang rapi di posisi kursor."
+          }
+        },
+        "nameEditor": {
+          "hint": "Shown only on this computer."
+        }
+      },
+      "settingsModal": {
+        "hotkeys": {
+          "secureInputHelp": "Pintasan global menggunakan XDG Desktop Portal di Wayland, evdev (/dev/input), X11, atau ikatan CLI compositor."
+        },
+        "privacy": {
+          "promise": {
+            "local": "Your dictation and data stay on this computer."
+          }
+        }
+      },
+      "insights": {
+        "voice": {
+          "footnote_other": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer."
+        }
+      },
+      "shortcutHealth": {
+        "sheet": {
+          "introPermission": "Wispr Bro belum dapat membaca /dev/input. Gunakan pintasan desktop untuk menjalankan `wispr-bro --toggle-transcription` atau berikan akses grup input di bawah.",
+          "introStopped": "Pendengar papan ketik Wispr Bro tidak berjalan. Gunakan pintasan desktop untuk menjalankan `wispr-bro --toggle-transcription` atau berikan akses grup input di bawah."
+        }
       }
     }
   },

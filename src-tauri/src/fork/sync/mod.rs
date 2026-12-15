@@ -31,6 +31,7 @@
 
 #[cfg(any(target_os = "macos", target_os = "ios"))]
 pub mod auto;
+pub mod auto_types;
 pub mod bundle;
 pub mod csv_file;
 #[cfg(target_os = "ios")]

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type { Page } from "@playwright/test";
 import type { HotkeyBinding, HotkeyStatus } from "../../src/fork/bindings";
-import { test, expect, type IpcMock } from "./fixtures";
+import { test, expect, ipcError, type IpcMock } from "./fixtures";
 import { expectNoSeriousAxeFindings } from "./hub-fixture";
 import { forkSettingsDefaults } from "./settings-fixture";
 import { openSettingsModal } from "./settings-modal-fixture";
@@ -241,6 +241,57 @@ test("Secure Input refuses capture with an explanation and no recorder", async (
   await expectNoSeriousAxeFindings(page);
   await page.getByTestId("wb-hotkey-capture-cancel").click();
   await expect(page.getByTestId("wb-hotkeys-panel")).toBeVisible();
+});
+
+test("DOM fallback ignores Tab navigation and captures modified Space", async ({
+  page,
+  ipc,
+}) => {
+  await openHotkeys(page, ipc);
+  ipc.respond("get_secure_input_status", { enabled: false });
+  ipc.respond(
+    "start_handy_keys_recording",
+    ipcError("native recording unavailable"),
+  );
+  await page.getByTestId("wb-dictation-key-change").click();
+
+  const field = page.getByTestId("wb-dictation-key-field");
+  await expect(field).toBeFocused();
+  await expect(page.getByTestId("wb-dictation-key-capture")).toHaveAttribute(
+    "data-ready",
+    "true",
+  );
+  await page.keyboard.press("Tab");
+  await expect(page.getByTestId("wb-dictation-key-cancel")).toBeFocused();
+  await expect(page.getByTestId("wb-dictation-key-save")).toBeDisabled();
+
+  await field.focus();
+  await page.keyboard.press("Control+Alt+Space");
+  await expect(page.getByTestId("wb-dictation-key-save")).toBeEnabled();
+  await expect(field).toContainText("Space");
+});
+
+test("a late Secure Input response cannot start recording after cleanup", async ({
+  page,
+  ipc,
+}) => {
+  await openHotkeys(page, ipc);
+  let resolveStatus: ((status: { enabled: boolean }) => void) | undefined;
+  ipc.handle(
+    "get_secure_input_status",
+    () =>
+      new Promise((resolve) => {
+        resolveStatus = resolve;
+      }),
+  );
+  await page.getByTestId("wb-dictation-key-change").click();
+  await ipc.expectCalled("get_secure_input_status");
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("wb-dictation-key-capture")).toHaveCount(0);
+
+  resolveStatus?.({ enabled: false });
+  await page.waitForTimeout(50);
+  expect(await ipc.calls("start_handy_keys_recording")).toHaveLength(0);
 });
 
 test("conflicts are named on the affected row", async ({ page, ipc }) => {

@@ -418,7 +418,24 @@
         "cancel": "रद्द गर्नुहोस्",
         "close": "पछाडि",
         "secure": "Secure Input सक्रिय हुँदा सर्टकट क्याप्चर उपलब्ध छैन। पासवर्ड फिल्डबाट बाहिर जानुहोस् वा Secure Keyboard Entry बन्द गर्नुहोस्, अनि फेरि प्रयास गर्नुहोस्।",
-        "failed": "सर्टकट क्याप्चर सुरु गर्न सकिएन। Accessibility अनुमति जाँचेर फेरि प्रयास गर्नुहोस्।"
+        "failed": "सर्टकट क्याप्चर सुरु गर्न सकिएन। Accessibility अनुमति जाँचेर फेरि प्रयास गर्नुहोस्।",
+        "portalConfigure": "कम्पोजिटरमा कन्फिगर गर्नुहोस्",
+        "portalHint": "सर्टकटहरू डेस्कटपको GlobalShortcuts पोर्टलमा दर्ता हुन्छन् र input समूह अनुमति बिना सबै Wayland विन्डोमा काम गर्छन्।",
+        "compositorCliTitle": "{{compositor}} कन्फिगरेसनमा बाँध्नुहोस्",
+        "compositorCliHelp": "पृष्ठभूमिमा कुञ्जी सुन्ने सेवा बिना Wispr Bro चलाउन यो बाइन्डिङ कम्पोजिटरको कन्फिगरेसनमा थप्नुहोस्।",
+        "compositorCliUnsupported": "यो कार्यका लागि छुट्टै CLI फ्ल्याग छैन। XDG Portal वा evdev मोडमा जानुहोस्, वा Flow Bar प्रयोग गर्नुहोस्।",
+        "copyCommand": "आदेश प्रतिलिपि गर्नुहोस्",
+        "copiedCommand": "Copied"
+      },
+      "linuxBackend": {
+        "label": "Linux shortcut backend",
+        "hint": "Active: {{active}} ({{compositor}}). Auto selects XDG Portal, then evdev (/dev/input), then X11, then Compositor CLI.",
+        "options": {
+          "auto": "Auto (Portal → evdev → X11 → CLI)",
+          "portal": "XDG Desktop Portal (Wayland)",
+          "evdev": "evdev (/dev/input group)",
+          "compositor_cli": "Compositor CLI (manual keybind)"
+        }
       },
       "actions": {
         "dictate": "थिचेर बोल्नुहोस्",
@@ -2168,6 +2185,7 @@
       "title": "आफ्नो सर्टकट जाँच्नुहोस्",
       "instruction": "आफ्नो किबोर्डमा fn कुञ्जी (🌐) थिचिराख्नुहोस्। थिचिराख्दा तलको कुञ्जी बल्छ।",
       "fallbackInstruction": "Control र Option सँगै थिचिराख्नुहोस्। थिचिराख्दा तलका कुञ्जीहरू बल्छन्।",
+      "fallbackInstructionLinux": "Press and hold Ctrl and Alt together. The keys below light up while you hold them.",
       "unboundInstruction": "कुनै श्रुतलेखन सर्टकट सेट छैन। एउटा छान्न “सर्टकट सम्पादन गर्नुहोस्” प्रयोग गर्नुहोस्।",
       "keyLabel": "fn कुञ्जी",
       "fallbackKeyLabel": "Control र Option",
@@ -2184,6 +2202,7 @@
           "choice": "Wispr Bro ले कुञ्जी थिचेको देख्न सक्दैन",
           "title": "Wispr Bro ले अझै कुञ्जी थिचेको देख्न सक्दैन",
           "body": "यसको अर्थ प्रायः Wispr Bro का लागि Accessibility सक्रिय छैन भन्ने हो। System Settings मा यसलाई सक्रिय गर्नुहोस्, अनि फर्केर “फेरि प्रयास गर्नुहोस्” थिच्नुहोस्।",
+          "bodyLinux": "On Linux, global shortcuts read from /dev/input. Add your user to the input group (`sudo usermod -aG input $USER`), log out and back in, then press Try again.",
           "action": "Accessibility सेटिङ खोल्नुहोस्"
         },
         "secure_input": {
@@ -2363,6 +2382,10 @@
       "checkAgain": "फेरि जाँच्नुहोस्",
       "relaunch": "सक्न पुनः सुरु गर्नुहोस्",
       "close": "बन्द गर्नुहोस्",
+      "linuxCompositorTitle": "Option 1: Bind a desktop shortcut (recommended on Wayland)",
+      "linuxCompositorBody": "Bind any key in your desktop or window manager (Hyprland, Sway, GNOME, KDE) to toggle dictation without extra permissions:",
+      "linuxInputTitle": "Option 2: Enable built-in global shortcuts",
+      "linuxInputBody": "To let Wispr Bro listen for shortcuts directly from /dev/input, add your user to the input group, then log out and back in:",
       "status": {
         "healthy": "तपाईंको सर्टकटले काम गर्छ।",
         "lost": "अझै काम गरिरहेको छैन",
@@ -3186,6 +3209,47 @@
         "update_this": "यो Mac मा Wispr Bro अपडेट गर्नुहोस्: तपाईंको iPhone मा नयाँ सिंक संस्करण छ। त्यसपछि फेरि जोडा बनाउनुहोस्।",
         "version": "तपाईंको Mac र iPhone मा Wispr Bro का संस्करण फरक छन्। दुवै अपडेट गर्नुहोस्, त्यसपछि फेरि जोडा बनाउनुहोस्।",
         "failed": "जोडा बन्ने काम पूरा भएन। आफ्नो iPhone मा मेरो Mac खोज्नुहोस् बाट फेरि सुरु गर्नुहोस्।"
+      }
+    }
+  },
+  "linux": {
+    "overrides": {
+      "history": {
+        "empty": {
+          "body": "Hold Ctrl + Alt in any app and start talking. Every dictation is kept here, on this computer."
+        }
+      },
+      "home": {
+        "cards": {
+          "dictateQuietly": {
+            "body": "Hold Ctrl + Alt in any app, say what you want to write and let go. {{appName}} puts clean text where your cursor is."
+          }
+        },
+        "nameEditor": {
+          "hint": "Shown only on this computer."
+        }
+      },
+      "settingsModal": {
+        "hotkeys": {
+          "secureInputHelp": "Global shortcuts use the XDG Desktop Portal on Wayland, /dev/input (evdev), X11, or compositor CLI binds."
+        },
+        "privacy": {
+          "promise": {
+            "local": "Your dictation and data stay on this computer."
+          }
+        }
+      },
+      "insights": {
+        "voice": {
+          "footnote_one": "Worked out on this computer from your latest dictation. Nothing leaves your computer.",
+          "footnote_other": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer."
+        }
+      },
+      "shortcutHealth": {
+        "sheet": {
+          "introPermission": "Wispr Bro cannot read /dev/input yet. Use your desktop shortcut to run wispr-bro --toggle-transcription, or grant input group access below.",
+          "introStopped": "Wispr Bro's keyboard listener is not running. Use your desktop shortcut to run wispr-bro --toggle-transcription, or grant input group access below."
+        }
       }
     }
   },

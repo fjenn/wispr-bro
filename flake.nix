@@ -1,5 +1,5 @@
 {
-  description = "Handy - A free, open source, and extensible speech-to-text application that works completely offline";
+  description = "Wispr Bro - Local speech-to-text desktop app for macOS and Linux (Wayland/Hyprland/X11)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -43,6 +43,7 @@
         libxtst
         gtk-layer-shell
         openssl
+        openblas
         vulkan-loader
         vulkan-headers
         shaderc
@@ -83,8 +84,8 @@
           };
         in
         {
-          handy = pkgs.rustPlatform.buildRustPackage {
-            pname = "handy";
+          wispr-bro = pkgs.rustPlatform.buildRustPackage {
+            pname = "wispr-bro";
             inherit version;
             src = self;
 
@@ -102,9 +103,14 @@
             };
 
             postPatch = ''
-              ${pkgs.jq}/bin/jq '.bundle.createUpdaterArtifacts = false' \
-                src-tauri/tauri.conf.json > $TMPDIR/tauri.conf.json
+              ${pkgs.jq}/bin/jq -s '.[0] * .[1] | .bundle.createUpdaterArtifacts = false' \
+                src-tauri/tauri.conf.json src-tauri/tauri.fork.conf.json > $TMPDIR/tauri.conf.json
               cp $TMPDIR/tauri.conf.json src-tauri/tauri.conf.json
+
+              mkdir -p src-tauri/target/wb-sidecar
+              cp ${pkgs.llama-cpp}/bin/llama-server \
+                "src-tauri/target/wb-sidecar/llama-server-${pkgs.stdenv.hostPlatform.rust.rustcTarget}"
+              chmod +x "src-tauri/target/wb-sidecar/llama-server-${pkgs.stdenv.hostPlatform.rust.rustcTarget}"
 
               # Strip postinstall hook — it runs check-nix-deps.ts which is only
               # needed during local development, not inside the Nix sandbox.
@@ -166,6 +172,8 @@
               gappsWrapperArgs+=(
                 --set-default WEBKIT_DISABLE_DMABUF_RENDERER 1
                 --set ALSA_PLUGIN_DIR "${combinedAlsaPlugins}"
+                --prefix PATH : "${lib.makeBinPath [ pkgs.wl-clipboard pkgs.wtype ]}"
+                --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath [ pkgs.openblas pkgs.vulkan-loader ]}"
                 # Self-update can't work against an immutable /nix/store install
                 # (downloadAndInstall would try to overwrite the store path), so
                 # the Nix-built package always disables the updater.
@@ -174,15 +182,16 @@
             '';
 
             meta = {
-              description = "A free, open source, and extensible speech-to-text application that works completely offline";
-              homepage = "https://github.com/cjpais/Handy";
-              license = lib.licenses.mit;
-              mainProgram = "handy";
+              description = "Local speech-to-text desktop app for macOS and Linux (Wayland/Hyprland/X11)";
+              homepage = "https://github.com/Cid-oe/wispr-bro";
+              license = lib.licenses.gpl3Plus;
+              mainProgram = "wispr-bro";
               platforms = supportedSystems;
             };
           };
 
-          default = self.packages.${system}.handy;
+          handy = self.packages.${system}.wispr-bro;
+          default = self.packages.${system}.wispr-bro;
         }
       );
 
@@ -231,7 +240,7 @@
             inherit (commonEnv pkgs)
               GST_PLUGIN_SYSTEM_PATH_1_0;
 
-            LD_LIBRARY_PATH = "${pkgs.lib.makeLibraryPath [ pkgs.libayatana-appindicator pkgs.vulkan-loader ]}";
+            LD_LIBRARY_PATH = "${pkgs.lib.makeLibraryPath [ pkgs.libayatana-appindicator pkgs.vulkan-loader pkgs.openblas ]}";
 
             # Same as wrapGAppsHook4
             XDG_DATA_DIRS = "${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}:${pkgs.gtk3}/share/gsettings-schemas/${pkgs.gtk3.name}:${pkgs.hicolor-icon-theme}/share";

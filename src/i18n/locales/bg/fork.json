@@ -418,7 +418,24 @@
         "cancel": "Отказ",
         "close": "Назад",
         "secure": "Записът на комбинации не е достъпен, докато е активно защитеното въвеждане. Излезте от полето за парола или изключете „Защитено въвеждане от клавиатурата“ и опитайте отново.",
-        "failed": "Записът на комбинация не можа да стартира. Проверете разрешението за Достъпност и опитайте отново."
+        "failed": "Записът на комбинация не можа да стартира. Проверете разрешението за Достъпност и опитайте отново.",
+        "portalConfigure": "Configure in compositor",
+        "portalHint": "Shortcuts register through your desktop's GlobalShortcuts portal so they work across Wayland windows without input group permissions.",
+        "compositorCliTitle": "Bind in {{compositor}} config",
+        "compositorCliHelp": "Add this binding to your compositor config to trigger Wispr Bro without background key listeners.",
+        "compositorCliUnsupported": "This action does not have a standalone CLI flag. Switch to XDG Portal or evdev mode, or use the Flow Bar.",
+        "copyCommand": "Copy command",
+        "copiedCommand": "Copied"
+      },
+      "linuxBackend": {
+        "label": "Linux shortcut backend",
+        "hint": "Active: {{active}} ({{compositor}}). Auto selects XDG Portal, then evdev (/dev/input), then X11, then Compositor CLI.",
+        "options": {
+          "auto": "Auto (Portal → evdev → X11 → CLI)",
+          "portal": "XDG Desktop Portal (Wayland)",
+          "evdev": "evdev (/dev/input group)",
+          "compositor_cli": "Compositor CLI (manual keybind)"
+        }
       },
       "actions": {
         "dictate": "Задръж и говори",
@@ -2168,6 +2185,7 @@
       "title": "Тествайте клавишната комбинация",
       "instruction": "Натиснете и задръжте клавиша fn (🌐) на клавиатурата. Клавишът по-долу светва, докато го задържате.",
       "fallbackInstruction": "Натиснете и задръжте едновременно Control и Option. Клавишите по-долу светват, докато ги задържате.",
+      "fallbackInstructionLinux": "Press and hold Ctrl and Alt together. The keys below light up while you hold them.",
       "unboundInstruction": "Няма зададена клавишна комбинация за диктовка. Изберете такава с „Редактирай комбинацията“.",
       "keyLabel": "Клавишът fn",
       "fallbackKeyLabel": "Control и Option",
@@ -2184,6 +2202,7 @@
           "choice": "Wispr Bro не вижда натисканията на клавиши",
           "title": "Wispr Bro все още не вижда натисканията на клавиши",
           "body": "Обикновено това означава, че Достъпност не е включена за Wispr Bro. Включете я в Системни настройки, след това се върнете и натиснете „Опитай отново“.",
+          "bodyLinux": "On Linux, global shortcuts read from /dev/input. Add your user to the input group (`sudo usermod -aG input $USER`), log out and back in, then press Try again.",
           "action": "Отвори настройките за Достъпност"
         },
         "secure_input": {
@@ -2363,6 +2382,10 @@
       "checkAgain": "Провери отново",
       "relaunch": "Рестартирай за завършване",
       "close": "Затвори",
+      "linuxCompositorTitle": "Option 1: Bind a desktop shortcut (recommended on Wayland)",
+      "linuxCompositorBody": "Bind any key in your desktop or window manager (Hyprland, Sway, GNOME, KDE) to toggle dictation without extra permissions:",
+      "linuxInputTitle": "Option 2: Enable built-in global shortcuts",
+      "linuxInputBody": "To let Wispr Bro listen for shortcuts directly from /dev/input, add your user to the input group, then log out and back in:",
       "status": {
         "healthy": "Клавишната Ви комбинация работи.",
         "lost": "Все още не работи",
@@ -3186,6 +3209,47 @@
         "update_this": "Обновете Wispr Bro на този Mac: iPhone използва по-нова версия на синхронизирането. След това сдвоете отново.",
         "version": "Wispr Bro на Mac и на iPhone са различни версии. Обновете и двете, след това сдвоете отново.",
         "failed": "Сдвояването не завърши. Започнете отново на iPhone от „Намери моя Mac“."
+      }
+    }
+  },
+  "linux": {
+    "overrides": {
+      "history": {
+        "empty": {
+          "body": "Hold Ctrl + Alt in any app and start talking. Every dictation is kept here, on this computer."
+        }
+      },
+      "home": {
+        "cards": {
+          "dictateQuietly": {
+            "body": "Hold Ctrl + Alt in any app, say what you want to write and let go. {{appName}} puts clean text where your cursor is."
+          }
+        },
+        "nameEditor": {
+          "hint": "Shown only on this computer."
+        }
+      },
+      "settingsModal": {
+        "hotkeys": {
+          "secureInputHelp": "Global shortcuts use the XDG Desktop Portal on Wayland, /dev/input (evdev), X11, or compositor CLI binds."
+        },
+        "privacy": {
+          "promise": {
+            "local": "Your dictation and data stay on this computer."
+          }
+        }
+      },
+      "insights": {
+        "voice": {
+          "footnote_one": "Worked out on this computer from your latest dictation. Nothing leaves your computer.",
+          "footnote_other": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer."
+        }
+      },
+      "shortcutHealth": {
+        "sheet": {
+          "introPermission": "Wispr Bro cannot read /dev/input yet. Use your desktop shortcut to run wispr-bro --toggle-transcription, or grant input group access below.",
+          "introStopped": "Wispr Bro's keyboard listener is not running. Use your desktop shortcut to run wispr-bro --toggle-transcription, or grant input group access below."
+        }
       }
     }
   },

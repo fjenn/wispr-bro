@@ -418,7 +418,24 @@
         "cancel": "Avbryt",
         "close": "Tillbaka",
         "secure": "Kortkommandon kan inte spelas in medan säker inmatning är aktiv. Lämna lösenordsfältet eller stäng av Säker tangentbordsinmatning och försök sedan igen.",
-        "failed": "Det gick inte att starta inspelningen av kortkommandot. Kontrollera behörigheten för Hjälpmedel och försök igen."
+        "failed": "Det gick inte att starta inspelningen av kortkommandot. Kontrollera behörigheten för Hjälpmedel och försök igen.",
+        "portalConfigure": "Konfigurera i kompositorn",
+        "portalHint": "Kortkommandon registreras via skrivbordets GlobalShortcuts-portal och fungerar i alla Wayland-fönster utan behörighet till gruppen input.",
+        "compositorCliTitle": "Bind i {{compositor}}-konfigurationen",
+        "compositorCliHelp": "Lägg till den här bindningen i kompositorns konfiguration för att starta Wispr Bro utan en tangentbordslyssnare i bakgrunden.",
+        "compositorCliUnsupported": "Åtgärden har ingen fristående CLI-flagga. Byt till XDG Portal eller evdev-läge, eller använd Flow Bar.",
+        "copyCommand": "Kopiera kommando",
+        "copiedCommand": "Copied"
+      },
+      "linuxBackend": {
+        "label": "Linux-genvägsbackend",
+        "hint": "Aktiv: {{active}} ({{compositor}}). Auto väljer XDG Portal, sedan evdev (/dev/input), X11 och sist kompositorns CLI.",
+        "options": {
+          "auto": "Auto (Portal → evdev → X11 → CLI)",
+          "portal": "XDG Desktop Portal (Wayland)",
+          "evdev": "evdev (gruppen input)",
+          "compositor_cli": "Kompositorns CLI (manuell bindning)"
+        }
       },
       "actions": {
         "dictate": "Håll ned för att prata",
@@ -2168,6 +2185,7 @@
       "title": "Testa ditt kortkommando",
       "instruction": "Håll ned fn-tangenten (🌐) på tangentbordet. Tangenten nedan lyser medan du håller ned den.",
       "fallbackInstruction": "Håll ned Control och Option samtidigt. Tangenterna nedan lyser medan du håller ned dem.",
+      "fallbackInstructionLinux": "Håll ned det konfigurerade dikteringskortkommandot. Tangenterna nedan lyser medan du håller det nedtryckt.",
       "unboundInstruction": "Inget kortkommando för diktering är inställt. Använd Redigera kortkommando för att välja ett.",
       "keyLabel": "fn-tangenten",
       "fallbackKeyLabel": "Control och Option",
@@ -2184,6 +2202,7 @@
           "choice": "Wispr Bro ser inga tangenttryckningar",
           "title": "Wispr Bro ser inga tangenttryckningar än",
           "body": "Det betyder oftast att Hjälpmedel inte är på för Wispr Bro. Slå på det i Systeminställningar, kom sedan tillbaka och tryck på Försök igen.",
+          "bodyLinux": "På Linux läser globala kortkommandon tangenter från /dev/input. Lägg till din användare i gruppen input (`sudo usermod -aG input $USER`), logga ut och in igen och försök sedan igen.",
           "action": "Öppna inställningar för Hjälpmedel"
         },
         "secure_input": {
@@ -2363,6 +2382,10 @@
       "checkAgain": "Kontrollera igen",
       "relaunch": "Starta om för att slutföra",
       "close": "Stäng",
+      "linuxCompositorTitle": "Alternativ 1: Bind ett skrivbordskortkommando (rekommenderas för Wayland)",
+      "linuxCompositorBody": "Bind valfri tangent i skrivbordet eller fönsterhanteraren (Hyprland, Sway, GNOME, KDE) för att växla diktering utan extra behörigheter:",
+      "linuxInputTitle": "Alternativ 2: Aktivera inbyggda globala kortkommandon",
+      "linuxInputBody": "Lägg till din användare i gruppen input och logga ut och in igen så att Wispr Bro kan lyssna efter kortkommandon direkt från /dev/input:",
       "status": {
         "healthy": "Ditt kortkommando fungerar.",
         "lost": "Fungerar inte än",
@@ -3186,6 +3209,47 @@
         "update_this": "Uppdatera Wispr Bro på den här datorn: din iPhone har en nyare version av synkningen. Parkoppla sedan igen.",
         "version": "Wispr Bro på din Mac och på din iPhone har olika versioner. Uppdatera båda och parkoppla sedan igen.",
         "failed": "Parkopplingen slutfördes inte. Börja om på din iPhone från Hitta min Mac."
+      }
+    }
+  },
+  "linux": {
+    "overrides": {
+      "history": {
+        "empty": {
+          "body": "Hold Ctrl + Alt in any app and start talking. Every dictation is kept here, on this computer."
+        }
+      },
+      "home": {
+        "cards": {
+          "dictateQuietly": {
+            "body": "Hold Ctrl + Alt in any app, say what you want to write and let go. {{appName}} puts clean text where your cursor is."
+          }
+        },
+        "nameEditor": {
+          "hint": "Shown only on this computer."
+        }
+      },
+      "settingsModal": {
+        "hotkeys": {
+          "secureInputHelp": "Globala kortkommandon använder XDG Desktop Portal på Wayland, evdev (/dev/input), X11 eller CLI-bindningar för kompositorn."
+        },
+        "privacy": {
+          "promise": {
+            "local": "Your dictation and data stay on this computer."
+          }
+        }
+      },
+      "insights": {
+        "voice": {
+          "footnote_one": "Worked out on this computer from your latest dictation. Nothing leaves your computer.",
+          "footnote_other": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer."
+        }
+      },
+      "shortcutHealth": {
+        "sheet": {
+          "introPermission": "Wispr Bro kan inte läsa /dev/input ännu. Använd skrivbordskortkommandot för att köra `wispr-bro --toggle-transcription` eller ge åtkomst till gruppen input nedan.",
+          "introStopped": "Wispr Bros tangentbordslyssnare körs inte. Använd skrivbordskortkommandot för att köra `wispr-bro --toggle-transcription` eller ge åtkomst till gruppen input nedan."
+        }
       }
     }
   },

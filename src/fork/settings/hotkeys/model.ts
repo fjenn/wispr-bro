@@ -1,9 +1,47 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { platform } from "@tauri-apps/plugin-os";
 import type {
   ForkSettings,
   HotkeyActivation,
   HotkeyBinding,
 } from "../../bindings";
+
+export function isLinuxPlatform(): boolean {
+  try {
+    return platform() === "linux";
+  } catch {
+    return false;
+  }
+}
+
+export function compositorCliCommand(
+  compositor: string,
+  actionId: string,
+): { command: string; rawCli: string } | null {
+  const cli =
+    actionId === "dictate" || actionId === "hands_free"
+      ? "wispr-bro --toggle-transcription"
+      : actionId === "cancel"
+        ? "wispr-bro --cancel"
+        : null;
+  if (!cli) return null;
+
+  if (compositor === "hyprland") {
+    const line =
+      actionId === "cancel"
+        ? `bindd = SUPER ALT, X, Cancel Wispr Bro, exec, ${cli}`
+        : `bindd = SUPER ALT, D, Wispr Bro dictation, exec, ${cli}`;
+    return { command: line, rawCli: cli };
+  }
+  if (compositor === "sway") {
+    const line =
+      actionId === "cancel"
+        ? `bindsym $mod+Alt+x exec ${cli}`
+        : `bindsym $mod+Alt+d exec ${cli}`;
+    return { command: line, rawCli: cli };
+  }
+  return { command: cli, rawCli: cli };
+}
 
 export const MAX_BINDINGS = 4;
 
@@ -149,18 +187,34 @@ export function canAddBinding(
 }
 
 export function chordLabel(chord: string): string {
-  const names: Record<string, string> = {
-    command: "⌘",
-    cmd: "⌘",
-    ctrl: "⌃",
-    control: "⌃",
-    option: "⌥",
-    alt: "⌥",
-    shift: "⇧",
-    space: "Space",
-    escape: "Esc",
-    return: "Return",
-  };
+  const linux = isLinuxPlatform();
+  const names: Record<string, string> = linux
+    ? {
+        command: "Super",
+        cmd: "Super",
+        super: "Super",
+        ctrl: "Ctrl",
+        control: "Ctrl",
+        option: "Alt",
+        opt: "Alt",
+        alt: "Alt",
+        shift: "Shift",
+        space: "Space",
+        escape: "Esc",
+        return: "Return",
+      }
+    : {
+        command: "⌘",
+        cmd: "⌘",
+        ctrl: "⌃",
+        control: "⌃",
+        option: "⌥",
+        alt: "⌥",
+        shift: "⇧",
+        space: "Space",
+        escape: "Esc",
+        return: "Return",
+      };
   return chord
     .split("+")
     .map((part) => {

@@ -28,7 +28,12 @@ pub fn frontmost() -> Option<FrontApp> {
     Some(FrontApp { bundle_id, name })
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(target_os = "linux")]
+pub fn frontmost() -> Option<FrontApp> {
+    crate::fork::platform::linux::frontmost_app()
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
 pub fn frontmost() -> Option<FrontApp> {
     None
 }

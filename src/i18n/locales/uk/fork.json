@@ -420,7 +420,24 @@
         "cancel": "Скасувати",
         "close": "Назад",
         "secure": "Поки активне захищене введення, записати скорочення неможливо. Вийдіть із поля пароля або вимкніть захищене введення з клавіатури, а потім спробуйте ще раз.",
-        "failed": "Не вдалося почати запис скорочення. Перевірте дозвіл у розділі «Доступність» і спробуйте ще раз."
+        "failed": "Не вдалося почати запис скорочення. Перевірте дозвіл у розділі «Доступність» і спробуйте ще раз.",
+        "portalConfigure": "Налаштувати в композиторі",
+        "portalHint": "Скорочення реєструються через портал GlobalShortcuts робочого середовища й працюють у всіх вікнах Wayland без доступу до групи input.",
+        "compositorCliTitle": "Прив’язати в конфігурації {{compositor}}",
+        "compositorCliHelp": "Додайте цю прив’язку до конфігурації композитора, щоб запускати Wispr Bro без фонового прослуховування клавіатури.",
+        "compositorCliUnsupported": "Для цієї дії немає окремого прапорця CLI. Перемкніться на портал XDG або режим evdev чи скористайтеся Flow Bar.",
+        "copyCommand": "Копіювати команду",
+        "copiedCommand": "Copied"
+      },
+      "linuxBackend": {
+        "label": "Механізм скорочень Linux",
+        "hint": "Активний: {{active}} ({{compositor}}). Автовибір: портал XDG, потім evdev (/dev/input), X11 і CLI композитора.",
+        "options": {
+          "auto": "Авто (Portal → evdev → X11 → CLI)",
+          "portal": "XDG Desktop Portal (Wayland)",
+          "evdev": "evdev (група /dev/input)",
+          "compositor_cli": "CLI композитора (ручна прив’язка)"
+        }
       },
       "actions": {
         "dictate": "Утримувати й говорити",
@@ -2328,6 +2345,7 @@
       "title": "Перевірте скорочення",
       "instruction": "Натисніть і утримуйте клавішу fn (🌐). Поки ви її тримаєте, клавіша нижче підсвічується.",
       "fallbackInstruction": "Натисніть і утримуйте Control і Option одночасно. Поки ви їх тримаєте, клавіші нижче підсвічуються.",
+      "fallbackInstructionLinux": "Натисніть і утримуйте налаштоване скорочення диктування. Клавіші нижче світитимуться, поки ви його утримуєте.",
       "unboundInstruction": "Скорочення для диктування не задано. Натисніть «Змінити скорочення», щоб вибрати його.",
       "keyLabel": "Клавіша fn",
       "fallbackKeyLabel": "Control і Option",
@@ -2344,6 +2362,7 @@
           "choice": "Wispr Bro не бачить натискань клавіш",
           "title": "Wispr Bro поки не бачить натискань клавіш",
           "body": "Зазвичай це означає, що для Wispr Bro не ввімкнено доступ у розділі «Доступність». Увімкніть його в Параметрах системи, потім поверніться й натисніть «Повторити».",
+          "bodyLinux": "У Linux глобальні клавіатурні скорочення зчитуються з /dev/input. Додайте користувача до групи input (`sudo usermod -aG input $USER`), вийдіть із системи та увійдіть знову, а тоді повторіть спробу.",
           "action": "Відкрити параметри доступності"
         },
         "secure_input": {
@@ -2547,6 +2566,10 @@
       "checkAgain": "Перевірити ще раз",
       "relaunch": "Перезапустити для завершення",
       "close": "Закрити",
+      "linuxCompositorTitle": "Варіант 1: призначити скорочення робочого середовища (рекомендовано для Wayland)",
+      "linuxCompositorBody": "Призначте будь-яку клавішу в робочому середовищі чи менеджері вікон (Hyprland, Sway, GNOME, KDE), щоб перемикати диктування без додаткових дозволів:",
+      "linuxInputTitle": "Варіант 2: увімкнути вбудовані глобальні скорочення",
+      "linuxInputBody": "Щоб Wispr Bro слухав скорочення безпосередньо з /dev/input, додайте користувача до групи input, потім вийдіть із системи та увійдіть знову:",
       "status": {
         "healthy": "Скорочення працює.",
         "lost": "Поки не працює",
@@ -3396,6 +3419,49 @@
         "update_this": "Оновіть Wispr Bro на цьому Mac: на iPhone новіша версія синхронізації. Потім створіть пару знову.",
         "version": "На Mac та iPhone різні версії Wispr Bro. Оновіть обидві й створіть пару знову.",
         "failed": "Створення пари не завершено. Почніть знову на iPhone з кнопки «Знайти Mac»."
+      }
+    }
+  },
+  "linux": {
+    "overrides": {
+      "history": {
+        "empty": {
+          "body": "Утримуйте скорочення диктування в будь-якій програмі та починайте говорити. Усі диктування зберігаються тут, на цьому комп’ютері."
+        }
+      },
+      "home": {
+        "cards": {
+          "dictateQuietly": {
+            "body": "Утримуйте скорочення диктування в будь-якій програмі, промовте потрібний текст і відпустіть. {{appName}} вставить чистий текст у місці курсора."
+          }
+        },
+        "nameEditor": {
+          "hint": "Shown only on this computer."
+        }
+      },
+      "settingsModal": {
+        "hotkeys": {
+          "secureInputHelp": "Глобальні скорочення використовують XDG Desktop Portal у Wayland, evdev (/dev/input), X11 або прив’язки CLI композитора."
+        },
+        "privacy": {
+          "promise": {
+            "local": "Your dictation and data stay on this computer."
+          }
+        }
+      },
+      "insights": {
+        "voice": {
+          "footnote_one": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer.",
+          "footnote_few": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer.",
+          "footnote_many": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer.",
+          "footnote_other": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer."
+        }
+      },
+      "shortcutHealth": {
+        "sheet": {
+          "introPermission": "Wispr Bro поки не може читати /dev/input. Скористайтеся скороченням робочого середовища для запуску `wispr-bro --toggle-transcription` або надайте доступ до групи input нижче.",
+          "introStopped": "Служба клавіатури Wispr Bro не запущена. Скористайтеся скороченням робочого середовища для запуску `wispr-bro --toggle-transcription` або надайте доступ до групи input нижче."
+        }
       }
     }
   },

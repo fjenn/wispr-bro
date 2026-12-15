@@ -136,8 +136,9 @@ pub fn deliver_as(
         let end = publish_outcome(&app, take, delivery, &text, kind);
         return (hook_result(delivery, end), delivery.paste_outcome());
     }
-    // Handy's own paste: it reports only success or failure.
-    let result = crate::utils::paste(with_leading_space(take, &text), app.clone());
+    // Handy's own paste: it reports only success or failure (with Linux
+    // terminal Ctrl+Shift+V awareness inside `fork::platform::paste_text`).
+    let result = crate::fork::platform::paste_text(&app, with_leading_space(take, &text));
     let outcome = match result {
         Ok(()) => PasteOutcome::Unverified,
         Err(_) => PasteOutcome::Card,

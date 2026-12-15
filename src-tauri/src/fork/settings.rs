@@ -55,7 +55,7 @@ pub const PRODUCT_IDENTIFIER: &str = "com.wisprbro.desktop";
 /// hooks, which run before Handy's `overlay_style` gate). Handy's own
 /// `recording_overlay` window is never built in product builds
 /// (`fork::pill::replaces_handy_overlay`).
-pub const HANDY_OVERLAY_REPLACED: bool = true;
+pub const HANDY_OVERLAY_REPLACED: bool = cfg!(target_os = "macos");
 
 /// Provider ids and the loopback default of Handy's custom provider live with
 /// the provider list (F-08, `fork/llm/providers.rs`).
@@ -352,6 +352,21 @@ pub struct VibeCodingSettings {
     pub file_tags_enabled: bool,
 }
 
+/// S-24: how the Scratchpad shortcut opens a note.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Default, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum LinuxShortcutsMode {
+    /// Auto-select: XDG GlobalShortcuts Portal -> evdev (/dev/input) -> X11 -> Compositor CLI.
+    #[default]
+    Auto,
+    /// Use org.freedesktop.portal.GlobalShortcuts via ashpd.
+    Portal,
+    /// Use direct /dev/input evdev keyboard listener.
+    Evdev,
+    /// Silence listener health warnings and rely on compositor CLI bindings.
+    CompositorCli,
+}
+
 /// All fork settings. Missing fields take their [`Default`] value
 /// (container-level `serde(default)`), so a partial file never fails as a
 /// whole.
@@ -429,6 +444,8 @@ pub struct ForkSettings {
     pub mic_follow_system: bool,
     /// Keys of [`FIRST_RUN_DEFAULTS`] already applied. Not settable.
     pub applied_first_run_defaults: Vec<String>,
+    /// Linux global shortcut backend selection (`auto`, `portal`, `evdev`, `compositor_cli`).
+    pub shortcuts_mode: LinuxShortcutsMode,
 }
 
 /// Cleanup on a new iPhone install (`docs/fork/IOS.md` "Cleanup").
@@ -443,7 +460,11 @@ impl Default for ForkSettings {
     fn default() -> Self {
         Self {
             schema_version: CURRENT_SCHEMA_VERSION,
-            hotkeys: default_hotkeys(),
+            hotkeys: if cfg!(target_os = "macos") {
+                default_hotkeys()
+            } else {
+                crate::fork::shortcut::bindings::fallback_hotkeys()
+            },
             cleanup_level: if cfg!(target_os = "ios") {
                 IOS_DEFAULT_CLEANUP
             } else {
@@ -481,6 +502,7 @@ impl Default for ForkSettings {
             apple_dictation_shortcut_off: true,
             mic_follow_system: false,
             applied_first_run_defaults: Vec::new(),
+            shortcuts_mode: LinuxShortcutsMode::Auto,
         }
     }
 }
@@ -531,6 +553,7 @@ pub enum ForkSettingUpdate {
     AutoLearnEnabled(bool),
     VibeCoding(VibeCodingSettings),
     AppleDictationShortcutOff(bool),
+    ShortcutsMode(LinuxShortcutsMode),
 }
 
 impl ForkSettingUpdate {
@@ -764,6 +787,7 @@ pub fn apply_update(settings: &mut ForkSettings, update: ForkSettingUpdate) -> R
         U::AutoLearnEnabled(v) => settings.auto_learn_enabled = v,
         U::VibeCoding(v) => settings.vibe_coding = v,
         U::AppleDictationShortcutOff(v) => settings.apple_dictation_shortcut_off = v,
+        U::ShortcutsMode(v) => settings.shortcuts_mode = v,
     }
     Ok(())
 }

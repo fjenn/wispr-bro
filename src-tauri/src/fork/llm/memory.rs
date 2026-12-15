@@ -297,7 +297,41 @@ fn read() -> Option<MemorySnapshot> {
     })
 }
 
-#[cfg(not(any(target_os = "macos", target_os = "ios")))]
+#[cfg(target_os = "linux")]
+fn parse_proc_meminfo(contents: &str) -> Option<MemorySnapshot> {
+    let mut total_kb: Option<u64> = None;
+    let mut avail_kb: Option<u64> = None;
+    for line in contents.lines() {
+        if let Some(rest) = line.strip_prefix("MemTotal:") {
+            total_kb = rest.split_whitespace().next().and_then(|v| v.parse().ok());
+        } else if let Some(rest) = line.strip_prefix("MemAvailable:") {
+            avail_kb = rest.split_whitespace().next().and_then(|v| v.parse().ok());
+        }
+        if total_kb.is_some() && avail_kb.is_some() {
+            break;
+        }
+    }
+    let physical_bytes = total_kb?.saturating_mul(1024);
+    if physical_bytes == 0 {
+        return None;
+    }
+    let available_bytes = avail_kb
+        .map(|kb| kb.saturating_mul(1024).min(physical_bytes))
+        .unwrap_or(physical_bytes);
+    Some(MemorySnapshot {
+        physical_bytes,
+        available_bytes,
+        pressure: Pressure::Normal,
+    })
+}
+
+#[cfg(target_os = "linux")]
+fn read() -> Option<MemorySnapshot> {
+    let contents = std::fs::read_to_string("/proc/meminfo").ok()?;
+    parse_proc_meminfo(&contents)
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "ios", target_os = "linux")))]
 fn read() -> Option<MemorySnapshot> {
     None
 }

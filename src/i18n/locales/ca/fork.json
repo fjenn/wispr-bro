@@ -419,7 +419,24 @@
         "cancel": "Cancel·lar",
         "close": "Enrere",
         "secure": "La captura de dreceres no està disponible mentre l'entrada segura està activa. Surt del camp de contrasenya o desactiva l'entrada segura de teclat i torna-ho a provar.",
-        "failed": "No s'ha pogut iniciar la captura de dreceres. Comprova el permís d'Accessibilitat i torna-ho a provar."
+        "failed": "No s'ha pogut iniciar la captura de dreceres. Comprova el permís d'Accessibilitat i torna-ho a provar.",
+        "portalConfigure": "Configure in compositor",
+        "portalHint": "Shortcuts register through your desktop's GlobalShortcuts portal so they work across Wayland windows without input group permissions.",
+        "compositorCliTitle": "Bind in {{compositor}} config",
+        "compositorCliHelp": "Add this binding to your compositor config to trigger Wispr Bro without background key listeners.",
+        "compositorCliUnsupported": "This action does not have a standalone CLI flag. Switch to XDG Portal or evdev mode, or use the Flow Bar.",
+        "copyCommand": "Copy command",
+        "copiedCommand": "Copied"
+      },
+      "linuxBackend": {
+        "label": "Linux shortcut backend",
+        "hint": "Active: {{active}} ({{compositor}}). Auto selects XDG Portal, then evdev (/dev/input), then X11, then Compositor CLI.",
+        "options": {
+          "auto": "Auto (Portal → evdev → X11 → CLI)",
+          "portal": "XDG Desktop Portal (Wayland)",
+          "evdev": "evdev (/dev/input group)",
+          "compositor_cli": "Compositor CLI (manual keybind)"
+        }
       },
       "actions": {
         "dictate": "Mantenir premut per parlar",
@@ -2248,6 +2265,7 @@
       "title": "Prova la drecera",
       "instruction": "Mantén premuda la tecla fn (🌐) del teclat. La tecla de sota s'il·lumina mentre la mantens premuda.",
       "fallbackInstruction": "Mantén premudes alhora Control i Opció. Les tecles de sota s'il·luminen mentre les mantens premudes.",
+      "fallbackInstructionLinux": "Press and hold Ctrl and Alt together. The keys below light up while you hold them.",
       "unboundInstruction": "No hi ha cap drecera de dictat definida. Fes servir Editar la drecera per triar-ne una.",
       "keyLabel": "La tecla fn",
       "fallbackKeyLabel": "Control i Opció",
@@ -2264,6 +2282,7 @@
           "choice": "Wispr Bro no detecta les pulsacions de tecles",
           "title": "Wispr Bro encara no detecta les pulsacions de tecles",
           "body": "Normalment vol dir que l'Accessibilitat no està activada per a Wispr Bro. Activa-la a Configuració del Sistema, torna aquí i prem Tornar-ho a provar.",
+          "bodyLinux": "On Linux, global shortcuts read from /dev/input. Add your user to the input group (`sudo usermod -aG input $USER`), log out and back in, then press Try again.",
           "action": "Obrir la configuració d'Accessibilitat"
         },
         "secure_input": {
@@ -2455,6 +2474,10 @@
       "checkAgain": "Tornar a comprovar",
       "relaunch": "Tornar a obrir per acabar",
       "close": "Tancar",
+      "linuxCompositorTitle": "Option 1: Bind a desktop shortcut (recommended on Wayland)",
+      "linuxCompositorBody": "Bind any key in your desktop or window manager (Hyprland, Sway, GNOME, KDE) to toggle dictation without extra permissions:",
+      "linuxInputTitle": "Option 2: Enable built-in global shortcuts",
+      "linuxInputBody": "To let Wispr Bro listen for shortcuts directly from /dev/input, add your user to the input group, then log out and back in:",
       "status": {
         "healthy": "La drecera funciona.",
         "lost": "Encara no funciona",
@@ -3291,6 +3314,48 @@
         "update_this": "Actualitza Wispr Bro en aquest Mac: l’iPhone fa servir una versió de sincronització més nova. Després, torna’ls a vincular.",
         "version": "Wispr Bro té versions diferents al Mac i a l’iPhone. Actualitza’ls tots dos i torna’ls a vincular.",
         "failed": "La vinculació no s’ha acabat. Torna a començar a l’iPhone des de Cerca el meu Mac."
+      }
+    }
+  },
+  "linux": {
+    "overrides": {
+      "history": {
+        "empty": {
+          "body": "Hold Ctrl + Alt in any app and start talking. Every dictation is kept here, on this computer."
+        }
+      },
+      "home": {
+        "cards": {
+          "dictateQuietly": {
+            "body": "Hold Ctrl + Alt in any app, say what you want to write and let go. {{appName}} puts clean text where your cursor is."
+          }
+        },
+        "nameEditor": {
+          "hint": "Shown only on this computer."
+        }
+      },
+      "settingsModal": {
+        "hotkeys": {
+          "secureInputHelp": "Global shortcuts use the XDG Desktop Portal on Wayland, /dev/input (evdev), X11, or compositor CLI binds."
+        },
+        "privacy": {
+          "promise": {
+            "local": "Your dictation and data stay on this computer."
+          }
+        }
+      },
+      "insights": {
+        "voice": {
+          "footnote_one": "Worked out on this computer from your latest dictation. Nothing leaves your computer.",
+          "footnote_many": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer.",
+          "footnote_other": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer."
+        }
+      },
+      "shortcutHealth": {
+        "sheet": {
+          "introPermission": "Wispr Bro cannot read /dev/input yet. Use your desktop shortcut to run wispr-bro --toggle-transcription, or grant input group access below.",
+          "introStopped": "Wispr Bro's keyboard listener is not running. Use your desktop shortcut to run wispr-bro --toggle-transcription, or grant input group access below."
+        }
       }
     }
   },

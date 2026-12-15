@@ -419,7 +419,24 @@
         "cancel": "Cancelar",
         "close": "Atrás",
         "secure": "La captura de funciones rápidas no está disponible mientras la entrada segura esté activa. Sal del campo de contraseña o desactiva “Entrada segura de teclado” y vuelve a intentarlo.",
-        "failed": "No se ha podido iniciar la captura de la función rápida. Comprueba el permiso de Accesibilidad y vuelve a intentarlo."
+        "failed": "No se ha podido iniciar la captura de la función rápida. Comprueba el permiso de Accesibilidad y vuelve a intentarlo.",
+        "portalConfigure": "Configurar en el compositor",
+        "portalHint": "Los atajos se registran en el portal GlobalShortcuts del escritorio para funcionar en todas las ventanas de Wayland sin permisos del grupo input.",
+        "compositorCliTitle": "Configurar en {{compositor}}",
+        "compositorCliHelp": "Añade esta combinación a la configuración del compositor para activar Wispr Bro sin un lector de teclas en segundo plano.",
+        "compositorCliUnsupported": "Esta acción no tiene una opción CLI independiente. Cambia al portal XDG o al modo evdev, o usa Flow Bar.",
+        "copyCommand": "Copiar comando",
+        "copiedCommand": "Copied"
+      },
+      "linuxBackend": {
+        "label": "Backend de atajos de Linux",
+        "hint": "Activo: {{active}} ({{compositor}}). Automático elige el portal XDG, después evdev (/dev/input), X11 y, por último, CLI del compositor.",
+        "options": {
+          "auto": "Automático (Portal → evdev → X11 → CLI)",
+          "portal": "XDG Desktop Portal (Wayland)",
+          "evdev": "evdev (grupo /dev/input)",
+          "compositor_cli": "CLI del compositor (asignación manual)"
+        }
       },
       "actions": {
         "dictate": "Mantener para hablar",
@@ -2248,6 +2265,7 @@
       "title": "Prueba tu función rápida",
       "instruction": "Mantén pulsada la tecla fn (🌐) del teclado. La tecla de abajo se ilumina mientras la mantienes pulsada.",
       "fallbackInstruction": "Mantén pulsadas a la vez Control y Opción. Las teclas de abajo se iluminan mientras las mantienes pulsadas.",
+      "fallbackInstructionLinux": "Mantén pulsado el atajo de dictado configurado. Las teclas de abajo se iluminan mientras lo mantienes.",
       "unboundInstruction": "No hay ninguna función rápida de dictado asignada. Usa “Editar función rápida” para elegir una.",
       "keyLabel": "La tecla fn",
       "fallbackKeyLabel": "Control y Opción",
@@ -2264,6 +2282,7 @@
           "choice": "Wispr Bro no detecta las pulsaciones de teclas",
           "title": "Wispr Bro aún no detecta las pulsaciones de teclas",
           "body": "Normalmente significa que Wispr Bro no tiene activado el acceso a Accesibilidad. Actívalo en Ajustes del Sistema, vuelve aquí y pulsa Reintentar.",
+          "bodyLinux": "En Linux, los atajos globales leen las teclas desde /dev/input. Añade tu usuario al grupo input (`sudo usermod -aG input $USER`), cierra sesión y vuelve a entrar; después, pulsa «Intentar de nuevo».",
           "action": "Abrir ajustes de Accesibilidad"
         },
         "secure_input": {
@@ -2455,6 +2474,10 @@
       "checkAgain": "Volver a comprobar",
       "relaunch": "Reiniciar para terminar",
       "close": "Cerrar",
+      "linuxCompositorTitle": "Opción 1: Asignar un atajo del escritorio (recomendado en Wayland)",
+      "linuxCompositorBody": "Asigna cualquier tecla en el escritorio o gestor de ventanas (Hyprland, Sway, GNOME, KDE) para activar y detener el dictado sin permisos adicionales:",
+      "linuxInputTitle": "Opción 2: Activar los atajos globales integrados",
+      "linuxInputBody": "Para que Wispr Bro escuche atajos directamente desde /dev/input, añade tu usuario al grupo input y cierra sesión y vuelve a entrar:",
       "status": {
         "healthy": "Tu función rápida funciona.",
         "lost": "Aún no funciona",
@@ -3291,6 +3314,48 @@
         "update_this": "Actualiza Wispr Bro en este Mac: tu iPhone usa una versión de sincronización más reciente. Después, vuelve a enlazarlos.",
         "version": "Wispr Bro tiene versiones distintas en tu Mac y en tu iPhone. Actualiza ambos y vuelve a enlazarlos.",
         "failed": "El enlace no ha terminado. Vuelve a empezar en tu iPhone desde Buscar mi Mac."
+      }
+    }
+  },
+  "linux": {
+    "overrides": {
+      "history": {
+        "empty": {
+          "body": "Mantén pulsado tu atajo de dictado en cualquier aplicación y empieza a hablar. Tus dictados se guardan aquí, en este equipo."
+        }
+      },
+      "home": {
+        "cards": {
+          "dictateQuietly": {
+            "body": "Mantén pulsado tu atajo de dictado en cualquier aplicación, di lo que quieres escribir y suéltalo. {{appName}} coloca texto limpio donde está el cursor."
+          }
+        },
+        "nameEditor": {
+          "hint": "Shown only on this computer."
+        }
+      },
+      "settingsModal": {
+        "hotkeys": {
+          "secureInputHelp": "Los atajos globales usan el portal XDG Desktop en Wayland, evdev (/dev/input), X11 o asignaciones CLI del compositor."
+        },
+        "privacy": {
+          "promise": {
+            "local": "Your dictation and data stay on this computer."
+          }
+        }
+      },
+      "insights": {
+        "voice": {
+          "footnote_one": "Worked out on this computer from your latest dictation. Nothing leaves your computer.",
+          "footnote_many": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer.",
+          "footnote_other": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer."
+        }
+      },
+      "shortcutHealth": {
+        "sheet": {
+          "introPermission": "Wispr Bro aún no puede leer /dev/input. Usa el atajo del escritorio para ejecutar `wispr-bro --toggle-transcription` o concede acceso al grupo input abajo.",
+          "introStopped": "El teclado de Wispr Bro no está activo. Usa el atajo del escritorio para ejecutar `wispr-bro --toggle-transcription` o concede acceso al grupo input abajo."
+        }
       }
     }
   },

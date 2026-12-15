@@ -251,6 +251,29 @@ async forkShortcutRelaunch() : Promise<void> {
     await TAURI_INVOKE("fork_shortcut_relaunch");
 },
 /**
+ * Current Linux 3-tier shortcut backend state (XDG Portal / evdev / X11 / Compositor CLI).
+ */
+async forkLinuxShortcutsStatus() : Promise<Result<LinuxShortcutsStatus, ForkError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("fork_linux_shortcuts_status") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Update / rebind the XDG GlobalShortcuts portal session when the user chooses a
+ * new shortcut in Capture.tsx (or opens interactive compositor shortcut configuration).
+ */
+async forkRebindLinuxShortcuts(action: string, chord: string, interactive: boolean | null) : Promise<Result<LinuxShortcutsStatus, ForkError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("fork_rebind_linux_shortcuts", { action, chord, interactive }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * S-30: ticks a setup-checklist item (an item id from the Hub's registry,
  * `src/fork/hub/checklistRegistry.tsx`). Idempotent.
  */
@@ -2419,7 +2442,7 @@ export type ForkSettingUpdate =
 /**
  * Replaces the bindings of one action. An empty list unsets it.
  */
-{ key: "hotkey"; value: { action: string; bindings: HotkeyBinding[] } } | { key: "cleanup_level"; value: CleanupLevel } | { key: "styles"; value: StyleSettings } | { key: "context_awareness"; value: boolean } | { key: "transforms_enabled"; value: boolean } | { key: "command_mode_enabled"; value: boolean } | { key: "auto_apply_transform"; value: string | null } | { key: "bar_always_visible"; value: boolean } | { key: "bar_position"; value: BarPosition } | { key: "bar_hidden_until_ms"; value: number | null } | { key: "bar_hide_in_recordings"; value: boolean } | { key: "bar_x_by_display"; value: Partial<{ [key in string]: number }> } | { key: "live_text_in_pill"; value: boolean } | { key: "scratchpad_open_behavior"; value: ScratchpadOpenBehavior } | { key: "scratchpad_on_bar"; value: boolean } | { key: "scratchpad_text_size"; value: number } | { key: "text_retention_days"; value: number | null } | { key: "audio_retention_days"; value: number | null } | { key: "notifications"; value: NotificationSettings } | { key: "update_checks_enabled"; value: boolean } | { key: "update_channel"; value: UpdateChannel } | { key: "show_in_dock"; value: boolean } | { key: "onboarding"; value: OnboardingState } | { key: "dismissed_banners"; value: string[] } | { key: "seen_new_tags"; value: string[] } | { key: "first_use_choice"; value: string | null } | { key: "typing_wpm"; value: number | null } | { key: "typing_hours_per_day"; value: number } | { key: "greeting_name"; value: string | null } | { key: "auto_learn_enabled"; value: boolean } | { key: "vibe_coding"; value: VibeCodingSettings } | { key: "apple_dictation_shortcut_off"; value: boolean }
+{ key: "hotkey"; value: { action: string; bindings: HotkeyBinding[] } } | { key: "cleanup_level"; value: CleanupLevel } | { key: "styles"; value: StyleSettings } | { key: "context_awareness"; value: boolean } | { key: "transforms_enabled"; value: boolean } | { key: "command_mode_enabled"; value: boolean } | { key: "auto_apply_transform"; value: string | null } | { key: "bar_always_visible"; value: boolean } | { key: "bar_position"; value: BarPosition } | { key: "bar_hidden_until_ms"; value: number | null } | { key: "bar_hide_in_recordings"; value: boolean } | { key: "bar_x_by_display"; value: Partial<{ [key in string]: number }> } | { key: "live_text_in_pill"; value: boolean } | { key: "scratchpad_open_behavior"; value: ScratchpadOpenBehavior } | { key: "scratchpad_on_bar"; value: boolean } | { key: "scratchpad_text_size"; value: number } | { key: "text_retention_days"; value: number | null } | { key: "audio_retention_days"; value: number | null } | { key: "notifications"; value: NotificationSettings } | { key: "update_checks_enabled"; value: boolean } | { key: "update_channel"; value: UpdateChannel } | { key: "show_in_dock"; value: boolean } | { key: "onboarding"; value: OnboardingState } | { key: "dismissed_banners"; value: string[] } | { key: "seen_new_tags"; value: string[] } | { key: "first_use_choice"; value: string | null } | { key: "typing_wpm"; value: number | null } | { key: "typing_hours_per_day"; value: number } | { key: "greeting_name"; value: string | null } | { key: "auto_learn_enabled"; value: boolean } | { key: "vibe_coding"; value: VibeCodingSettings } | { key: "apple_dictation_shortcut_off"; value: boolean } | { key: "shortcuts_mode"; value: LinuxShortcutsMode }
 /**
  * All fork settings. Missing fields take their [`Default`] value
  * (container-level `serde(default)`), so a partial file never fails as a
@@ -2536,7 +2559,11 @@ mic_follow_system: boolean;
 /**
  * Keys of [`FIRST_RUN_DEFAULTS`] already applied. Not settable.
  */
-applied_first_run_defaults: string[] }
+applied_first_run_defaults: string[]; 
+/**
+ * Linux global shortcut backend selection (`auto`, `portal`, `evdev`, `compositor_cli`).
+ */
+shortcuts_mode: LinuxShortcutsMode }
 /**
  * Emitted after a fork setting changes (`fork_set_setting`), with the full
  * new settings, so every window's `useForkSettings()` store stays in sync.
@@ -3036,6 +3063,50 @@ text: string;
  * For screen readers ("Control Command V").
  */
 spoken: string }
+/**
+ * Resolved runtime backend driving global shortcuts on Linux.
+ */
+export type LinuxShortcutBackend = 
+/**
+ * XDG Desktop Portal `org.freedesktop.portal.GlobalShortcuts`.
+ */
+"portal" | 
+/**
+ * Direct `/dev/input` evdev tap via `handy-keys`.
+ */
+"evdev" | 
+/**
+ * X11 global hotkey tap via `handy-keys`.
+ */
+"x11" | 
+/**
+ * User-configured compositor CLI binds (`wispr-bro --toggle-transcription`).
+ */
+"compositor_cli"
+/**
+ * S-24: how the Scratchpad shortcut opens a note.
+ */
+export type LinuxShortcutsMode = 
+/**
+ * Auto-select: XDG GlobalShortcuts Portal -> evdev (/dev/input) -> X11 -> Compositor CLI.
+ */
+"auto" | 
+/**
+ * Use org.freedesktop.portal.GlobalShortcuts via ashpd.
+ */
+"portal" | 
+/**
+ * Use direct /dev/input evdev keyboard listener.
+ */
+"evdev" | 
+/**
+ * Silence listener health warnings and rely on compositor CLI bindings.
+ */
+"compositor_cli"
+/**
+ * Diagnostic snapshot for Linux global shortcuts UI and health reporting.
+ */
+export type LinuxShortcutsStatus = { mode: LinuxShortcutsMode; active_backend: LinuxShortcutBackend; portal_available: boolean; evdev_readable: boolean; x11_available: boolean; compositor: string; portal_shortcuts: PortalBoundShortcut[]; error: string | null }
 export type LiteralCase = "upper" | "lower" | "title"
 export type LiteralCategory = "emoji" | "email" | "url"
 /**
@@ -3586,6 +3657,10 @@ export type PolicyPhase =
  * The download stopped; tried again at the next launch or change.
  */
 "paused"
+/**
+ * One shortcut registered in the XDG GlobalShortcuts portal session.
+ */
+export type PortalBoundShortcut = { id: string; description: string; trigger_description: string }
 /**
  * The download the practice screen shows while it waits for the full model.
  */

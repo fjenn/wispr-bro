@@ -461,7 +461,11 @@ pub fn probe_tap() -> Option<bool> {
     {
         Some(mac_probe::create_and_destroy())
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(target_os = "linux")]
+    {
+        crate::fork::platform::linux::probe_shortcut_health()
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "linux")))]
     {
         None
     }

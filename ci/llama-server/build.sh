@@ -47,22 +47,46 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 OUT_DIR="${ROOT}/src-tauri/target/wb-sidecar"
 CACHE_DIR="${ROOT}/src-tauri/target/wb-llama-build"
 
+HOST_OS="$(uname -s)"
 if [[ -n "${WB_TARGET:-}" ]]; then
   TRIPLE="${WB_TARGET}"
 else
-  case "$(uname -m)" in
-    arm64 | aarch64) TRIPLE="aarch64-apple-darwin" ;;
-    x86_64) TRIPLE="x86_64-apple-darwin" ;;
+  case "${HOST_OS}:$(uname -m)" in
+    Darwin:arm64 | Darwin:aarch64) TRIPLE="aarch64-apple-darwin" ;;
+    Darwin:x86_64) TRIPLE="x86_64-apple-darwin" ;;
+    Linux:aarch64 | Linux:arm64) TRIPLE="aarch64-unknown-linux-gnu" ;;
+    Linux:x86_64) TRIPLE="x86_64-unknown-linux-gnu" ;;
     *) TRIPLE="unknown" ;;
   esac
 fi
+
+linux_vulkan_flags() {
+  local mode="${WB_LLAMA_VULKAN:-auto}"
+  if [[ "${mode}" == "on" ]]; then
+    GPU_FLAGS=(-DGGML_VULKAN=ON)
+  elif [[ "${mode}" == "off" ]]; then
+    GPU_FLAGS=(-DGGML_VULKAN=OFF)
+  elif command -v glslc >/dev/null && [[ -f /usr/include/vulkan/vulkan.h || -f /usr/local/include/vulkan/vulkan.h ]]; then
+    GPU_FLAGS=(-DGGML_VULKAN=ON)
+  else
+    GPU_FLAGS=(-DGGML_VULKAN=OFF)
+  fi
+}
+
+PLATFORM_CMAKE_FLAGS=()
 case "${TRIPLE}" in
   aarch64-apple-darwin)
+    [[ "${HOST_OS}" == "Darwin" ]] || { echo "build.sh: ${TRIPLE} requires macOS" >&2; exit 1; }
     OSX_ARCH=arm64
     GPU_FLAGS=(-DGGML_METAL=ON -DGGML_METAL_EMBED_LIBRARY=ON)
     CPU_FLAGS=(-DGGML_CPU_ARM_ARCH="${CPU_ARCH}")
+    PLATFORM_CMAKE_FLAGS=(
+      -DCMAKE_OSX_DEPLOYMENT_TARGET="${DEPLOYMENT_TARGET}"
+      -DCMAKE_OSX_ARCHITECTURES="${OSX_ARCH}"
+    )
     ;;
   x86_64-apple-darwin)
+    [[ "${HOST_OS}" == "Darwin" ]] || { echo "build.sh: ${TRIPLE} requires macOS" >&2; exit 1; }
     OSX_ARCH=x86_64
     GPU_FLAGS=(-DGGML_METAL=OFF)
     CPU_FLAGS=(
@@ -74,24 +98,41 @@ case "${TRIPLE}" in
       -DGGML_BMI2=ON
       -DGGML_AVX512=OFF
     )
+    PLATFORM_CMAKE_FLAGS=(
+      -DCMAKE_OSX_DEPLOYMENT_TARGET="${DEPLOYMENT_TARGET}"
+      -DCMAKE_OSX_ARCHITECTURES="${OSX_ARCH}"
+    )
+    ;;
+  aarch64-unknown-linux-gnu)
+    [[ "${HOST_OS}" == "Linux" ]] || { echo "build.sh: ${TRIPLE} requires Linux" >&2; exit 1; }
+    linux_vulkan_flags
+    CPU_FLAGS=(-DGGML_CPU_ARM_ARCH="armv8-a+fp16+dotprod")
+    ;;
+  x86_64-unknown-linux-gnu)
+    [[ "${HOST_OS}" == "Linux" ]] || { echo "build.sh: ${TRIPLE} requires Linux" >&2; exit 1; }
+    linux_vulkan_flags
+    CPU_FLAGS=(
+      -DGGML_SSE42=ON
+      -DGGML_AVX=ON
+      -DGGML_AVX2=ON
+      -DGGML_FMA=ON
+      -DGGML_F16C=ON
+      -DGGML_BMI2=ON
+      -DGGML_AVX512=OFF
+    )
     ;;
   *)
-    echo "build.sh: macOS target aarch64-apple-darwin or x86_64-apple-darwin only; got ${TRIPLE}" >&2
+    echo "build.sh: unsupported target ${TRIPLE}" >&2
     exit 1
     ;;
 esac
-if [[ "$(uname -s)" != "Darwin" ]]; then
-  echo "build.sh: macOS only" >&2
-  exit 1
-fi
 
 OUT="${OUT_DIR}/llama-server-${TRIPLE}"
 STAMP="${OUT}.stamp"
 
 CMAKE_FLAGS=(
   -DCMAKE_BUILD_TYPE=Release
-  -DCMAKE_OSX_DEPLOYMENT_TARGET="${DEPLOYMENT_TARGET}"
-  -DCMAKE_OSX_ARCHITECTURES="${OSX_ARCH}"
+  "${PLATFORM_CMAKE_FLAGS[@]}"
   -DBUILD_SHARED_LIBS=OFF
   "${GPU_FLAGS[@]}"
   -DGGML_NATIVE=OFF
@@ -143,7 +184,21 @@ command -v cmake >/dev/null || {
 mkdir -p "${CACHE_DIR}" "${OUT_DIR}"
 TARBALL="${CACHE_DIR}/llama.cpp-${TAG}.tar.gz"
 
-sha_of() { shasum -a 256 "$1" | awk '{print $1}'; }
+sha_of() {
+  if command -v sha256sum >/dev/null; then
+    sha256sum "$1" | awk '{print $1}'
+  else
+    shasum -a 256 "$1" | awk '{print $1}'
+  fi
+}
+
+default_jobs() {
+  if command -v nproc >/dev/null; then
+    nproc
+  else
+    sysctl -n hw.logicalcpu
+  fi
+}
 
 if [[ -n "${WB_LLAMA_SRC_TARBALL:-}" ]]; then
   cp "${WB_LLAMA_SRC_TARBALL}" "${TARBALL}.tmp"
@@ -186,7 +241,7 @@ if ! env -u HF_UI_VERSION -u HF_WEBUI_VERSION \
 fi
 stamp_text >"${BUILD}/.wb-flags"
 if ! cmake --build "${BUILD}" --config Release --target llama-server \
-  -j "${WB_LLAMA_JOBS:-$(sysctl -n hw.logicalcpu)}" >"${BUILD}/build.log" 2>&1; then
+  -j "${WB_LLAMA_JOBS:-$(default_jobs)}" >"${BUILD}/build.log" 2>&1; then
   tail -n 40 "${BUILD}/build.log" >&2
   exit 1
 fi
@@ -205,27 +260,36 @@ BIN="${BUILD}/bin/llama-server"
 }
 
 # --- checks -----------------------------------------------------------------
-# 1. Static: only system libraries and frameworks.
-bad_libs="$(otool -L "${BIN}" | tail -n +2 | awk '{print $1}' |
-  grep -v -E '^(/usr/lib/|/System/Library/)' || true)"
-if [[ -n "${bad_libs}" ]]; then
-  echo "build.sh: non-system dylibs linked: ${bad_libs}" >&2
-  exit 1
-fi
-# 2. Deployment target.
-minos="$(vtool -show-build "${BIN}" 2>/dev/null | awk '/minos/ {print $2; exit}')"
-if [[ "${minos}" != "${DEPLOYMENT_TARGET}" ]]; then
-  echo "build.sh: minos ${minos:-?}, want ${DEPLOYMENT_TARGET}" >&2
-  exit 1
-fi
-# 3. The architecture asked for (no Metal code in the Intel one).
-if ! lipo -archs "${BIN}" | grep -qx "${OSX_ARCH}"; then
-  echo "build.sh: ${BIN} is $(lipo -archs "${BIN}"), want ${OSX_ARCH}" >&2
-  exit 1
-fi
-if [[ "${TRIPLE}" == x86_64-apple-darwin ]] && otool -L "${BIN}" | grep -q Metal.framework; then
-  echo "build.sh: the Intel sidecar links Metal" >&2
-  exit 1
+if [[ "${HOST_OS}" == "Darwin" ]]; then
+  # 1. Static: only system libraries and frameworks.
+  bad_libs="$(otool -L "${BIN}" | tail -n +2 | awk '{print $1}' |
+    grep -v -E '^(/usr/lib/|/System/Library/)' || true)"
+  if [[ -n "${bad_libs}" ]]; then
+    echo "build.sh: non-system dylibs linked: ${bad_libs}" >&2
+    exit 1
+  fi
+  # 2. Deployment target.
+  minos="$(vtool -show-build "${BIN}" 2>/dev/null | awk '/minos/ {print $2; exit}')"
+  if [[ "${minos}" != "${DEPLOYMENT_TARGET}" ]]; then
+    echo "build.sh: minos ${minos:-?}, want ${DEPLOYMENT_TARGET}" >&2
+    exit 1
+  fi
+  # 3. The architecture asked for (no Metal code in the Intel one).
+  if ! lipo -archs "${BIN}" | grep -qx "${OSX_ARCH}"; then
+    echo "build.sh: ${BIN} is $(lipo -archs "${BIN}"), want ${OSX_ARCH}" >&2
+    exit 1
+  fi
+  if [[ "${TRIPLE}" == x86_64-apple-darwin ]] && otool -L "${BIN}" | grep -q Metal.framework; then
+    echo "build.sh: the Intel sidecar links Metal" >&2
+    exit 1
+  fi
+else
+  # 1. All shared library dependencies resolve.
+  if command -v ldd >/dev/null && ldd "${BIN}" | grep -q "not found"; then
+    ldd "${BIN}" >&2
+    echo "build.sh: unresolved shared library dependencies" >&2
+    exit 1
+  fi
 fi
 # 4. It runs (Rosetta 2 for Intel on Apple Silicon) and reports the pinned build.
 version="$("${BIN}" --version 2>&1 || true)"
@@ -235,13 +299,15 @@ if ! grep -q "build ${TAG#b}" <<<"${version}"; then
 fi
 
 cp "${BIN}" "${OUT}.tmp"
-# Ad-hoc signature with the hardened runtime, the same flags the app bundle
-# uses (tauri.conf.json `hardenedRuntime`). A release build re-signs the
-# sidecar with the Developer ID during bundling (F-02); no entitlements are
-# needed (verified in RS-06: Metal shader compilation works under the
-# hardened runtime without allow-jit / allow-unsigned-executable-memory).
-codesign --force --sign - --identifier com.wisprbro.desktop.llama-server \
-  --options runtime --timestamp=none "${OUT}.tmp"
+if [[ "${HOST_OS}" == "Darwin" ]]; then
+  # Ad-hoc signature with the hardened runtime, the same flags the app bundle
+  # uses (tauri.conf.json `hardenedRuntime`). A release build re-signs the
+  # sidecar with the Developer ID during bundling (F-02); no entitlements are
+  # needed (verified in RS-06: Metal shader compilation works under the
+  # hardened runtime without allow-jit / allow-unsigned-executable-memory).
+  codesign --force --sign - --identifier com.wisprbro.desktop.llama-server \
+    --options runtime --timestamp=none "${OUT}.tmp"
+fi
 mv "${OUT}.tmp" "${OUT}"
 stamp_text >"${STAMP}"
 echo "build.sh: ${OUT}"

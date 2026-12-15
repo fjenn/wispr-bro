@@ -5,14 +5,18 @@ import type {
   HotkeyActivation,
   HotkeyBinding,
   HotkeyStatus,
+  LinuxShortcutsMode,
 } from "../../bindings";
 import { commands } from "../../bindings";
 import { FORK_NAMESPACE } from "../../i18n";
-import { Button, IconButton } from "../../ui";
+import { Button, IconButton, SettingGroup } from "../../ui";
 import { Plus } from "../../ui/icons";
+import { SelectRow } from "../Controls";
+import { useShortcutHealth } from "../shortcutHealth";
 import { useForkSettings } from "../useForkSettings";
 import { AppleDictationRow, useRecheckOnFocus } from "./AppleDictation";
 import { BindingRow } from "./BindingRow";
+import { useLinuxShortcutsStatus } from "./Capture";
 import { DictationKeyRow } from "./DictationKey";
 import {
   actionDefinition,
@@ -20,6 +24,7 @@ import {
   canAddBinding,
   defaultHotkeys,
   handsFreeActivation,
+  isLinuxPlatform,
   MAX_BINDINGS,
   maxBindings,
   nextBindingActivation,
@@ -32,7 +37,9 @@ interface CaptureTarget {
 
 export function HotkeysPanel({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation(FORK_NAMESPACE);
-  const { settings, setSetting } = useForkSettings();
+  const { settings, pending, setSetting } = useForkSettings();
+  const linux = isLinuxPlatform();
+  const linuxStatus = useLinuxShortcutsStatus();
   const [status, setStatus] = useState<HotkeyStatus | null>(null);
   const [capture, setCapture] = useState<CaptureTarget | null>(null);
   const [busy, setBusy] = useState(false);
@@ -130,6 +137,35 @@ export function HotkeysPanel({ onDone }: { onDone: () => void }) {
   return (
     <div className="flex flex-col gap-6" data-testid="wb-hotkeys-panel">
       <DictationKeyRow actionName={actionName} />
+      {linux && (
+        <SettingGroup>
+          <SelectRow
+            label={t("settingsModal.hotkeys.linuxBackend.label")}
+            hint={t("settingsModal.hotkeys.linuxBackend.hint", {
+              active: linuxStatus?.active_backend ?? settings.shortcuts_mode,
+              compositor: linuxStatus?.compositor ?? "linux",
+            })}
+            value={settings.shortcuts_mode}
+            disabled={!!pending.shortcuts_mode}
+            options={(
+              ["auto", "portal", "evdev", "compositor_cli"] as const
+            ).map((value) => ({
+              value,
+              label: t(`settingsModal.hotkeys.linuxBackend.options.${value}`),
+            }))}
+            onChange={(value) => {
+              void setSetting(
+                "shortcuts_mode",
+                value as LinuxShortcutsMode,
+              ).then(() => {
+                void refresh();
+                void useShortcutHealth.getState().refresh();
+              });
+            }}
+            testId="wb-linux-shortcuts-mode"
+          />
+        </SettingGroup>
+      )}
       <div className="flex flex-col gap-1">
         <h3 className="type-micro text-(--wb-ink-3)" id="wb-more-shortcuts">
           {t("settingsModal.hotkeys.key.more")}

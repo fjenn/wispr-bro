@@ -55,8 +55,13 @@ fn product_builds_drop_fork_owned_ids_and_add_fork_keyed_bindings() {
     assert!(plan.contains_key("test"), "Handy's other bindings stay");
     let paste = plan.get("fork:paste_last").expect("⌃⌘V shadowed");
     assert_eq!(paste.id, "fork:paste_last", "the callback id is the key");
-    assert_eq!(paste.current_binding, "ctrl+command+v");
-    assert_eq!(plan["fork:copy_last"].current_binding, "ctrl+command+c");
+    let (expected_paste, expected_copy) = if cfg!(target_os = "macos") {
+        ("ctrl+command+v", "ctrl+command+c")
+    } else {
+        ("ctrl+super+v", "ctrl+super+c")
+    };
+    assert_eq!(paste.current_binding, expected_paste);
+    assert_eq!(plan["fork:copy_last"].current_binding, expected_copy);
     // The binding strings parse the way Handy's fallback parses them.
     for b in plan.values() {
         assert!(
@@ -86,6 +91,7 @@ fn without_the_engine_nothing_of_the_fork_is_shadowed() {
     assert_eq!(plan.keys().collect::<Vec<_>>(), vec!["test"]);
 }
 
+#[cfg(target_os = "macos")]
 #[test]
 fn modifier_only_and_fn_bindings_are_listed_for_handys_planner() {
     // fn+key cannot be expressed through Carbon: Handy's planner marks it

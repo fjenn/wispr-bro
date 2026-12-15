@@ -19,6 +19,69 @@ import {
 import { openSettingsModal } from "./settings-modal-fixture";
 
 test.describe("S-29a onboarding", () => {
+  test("compositor CLI mode shows setup instead of asking for a shortcut test", async ({
+    page,
+    ipc,
+  }) => {
+    test.skip(process.platform !== "linux");
+    await page.addInitScript(() => {
+      Object.assign(window, {
+        __TAURI_OS_PLUGIN_INTERNALS__: { platform: "linux" },
+      });
+    });
+    await openOnboarding(page, ipc, {
+      step: "shortcut_test",
+      fork: { shortcuts_mode: "compositor_cli" },
+    });
+
+    await expect(
+      page.getByTestId("wb-shortcut-test-unavailable"),
+    ).toBeVisible();
+    await expect(page.getByTestId("wb-shortcut-question")).toHaveCount(0);
+    await expect(page.getByTestId("wb-compositor-cli-copy")).toBeVisible();
+    expect(
+      (await ipc.calls("fork_onboarding_key_test")).some(
+        (call) => (call.args as { on: boolean }).on,
+      ),
+    ).toBe(false);
+    await page
+      .getByTestId("wb-compositor-cli-copy")
+      .getByRole("button", { name: "Continue" })
+      .click();
+    await expectStep(page, "practice");
+  });
+
+  test("portal tap diagnosis gives portal guidance, not evdev permissions", async ({
+    page,
+    ipc,
+  }) => {
+    test.skip(process.platform !== "linux");
+    await page.addInitScript(() => {
+      Object.assign(window, {
+        __TAURI_OS_PLUGIN_INTERNALS__: { platform: "linux" },
+      });
+    });
+    ipc.respond("fork_linux_shortcuts_status", {
+      mode: "auto",
+      active_backend: "portal",
+      portal_available: true,
+      evdev_readable: false,
+      x11_available: false,
+      compositor: "hyprland",
+      portal_shortcuts: [],
+      error: null,
+    });
+    await openOnboarding(page, ipc, {
+      step: "shortcut_test",
+      status: { running: false },
+    });
+
+    await page.getByTestId("wb-shortcut-no").click();
+    const diagnosis = page.getByTestId("wb-diagnosis-panel-tap");
+    await expect(diagnosis).toContainText("GlobalShortcuts portal");
+    await expect(diagnosis).not.toContainText("/dev/input");
+  });
+
   test("a first run goes Welcome › Languages › Permissions › Setup › Practice", async ({
     page,
     ipc,

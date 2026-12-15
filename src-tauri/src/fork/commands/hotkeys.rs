@@ -105,3 +105,31 @@ pub fn fork_shortcut_relaunch<R: Runtime>(app: AppHandle<R>) {
     log::info!("fork hotkeys health: relaunch requested from the Fix sheet");
     app.restart();
 }
+
+/// Current Linux 3-tier shortcut backend state (XDG Portal / evdev / X11 / Compositor CLI).
+#[tauri::command]
+#[specta::specta]
+pub fn fork_linux_shortcuts_status<R: ForkRuntime>(
+    app: AppHandle<R>,
+) -> Result<crate::fork::platform::LinuxShortcutsStatus, ForkError> {
+    Ok(crate::fork::platform::linux_shortcuts_status(&app))
+}
+
+/// Update / rebind the XDG GlobalShortcuts portal session when the user chooses a
+/// new shortcut in Capture.tsx (or opens interactive compositor shortcut configuration).
+#[tauri::command]
+#[specta::specta]
+pub async fn fork_rebind_linux_shortcuts<R: ForkRuntime>(
+    app: AppHandle<R>,
+    action: String,
+    chord: String,
+    interactive: Option<bool>,
+) -> Result<crate::fork::platform::LinuxShortcutsStatus, ForkError> {
+    let interactive = interactive.unwrap_or(false);
+    tauri::async_runtime::spawn_blocking(move || {
+        crate::fork::platform::rebind_linux_shortcuts(&app, &action, &chord, interactive)
+    })
+    .await
+    .map_err(|e| ForkError::Internal(format!("rebind task failed: {e}")))?
+    .map_err(ForkError::Internal)
+}

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Wispr Bro
+Comment=Local, private speech-to-text dictation
+Exec=wispr-bro
+Icon=wispr-bro
+Terminal=false
+Type=Application
+Categories=Utility;AudioVideo;
+StartupWMClass=wispr-bro
+Keywords=dictation;speech;voice;transcription;

@@ -72,8 +72,13 @@ fn defaults_match_the_product_decisions() {
     assert!(s.applied_first_run_defaults.is_empty());
 
     // DEC-09 bindings, each within the per-action limit.
-    let fn_hold = HotkeyBinding::new("fn", HotkeyActivation::Hold);
-    assert_eq!(s.hotkeys[hotkey_actions::DICTATE], vec![fn_hold]);
+    let expected_chord = if cfg!(target_os = "macos") {
+        "fn"
+    } else {
+        "ctrl+option"
+    };
+    let dictate_hold = HotkeyBinding::new(expected_chord, HotkeyActivation::Hold);
+    assert_eq!(s.hotkeys[hotkey_actions::DICTATE], vec![dictate_hold]);
     assert_eq!(s.hotkeys[hotkey_actions::HANDS_FREE].len(), 2);
     assert_eq!(s.hotkeys[hotkey_actions::CANCEL][0].chord, "escape");
     for (action, bindings) in &s.hotkeys {
@@ -819,10 +824,12 @@ fn a_cloud_provider_becomes_local_and_a_loopback_custom_provider_stays() {
     handy.post_process_provider_id = crate::settings::APPLE_INTELLIGENCE_PROVIDER_ID.into();
     let mut fork = ForkSettings::default();
     apply_product_settings(&mut handy, &mut fork);
-    assert_eq!(
-        handy.post_process_provider_id,
+    let expected = if cfg!(target_os = "macos") {
         crate::settings::APPLE_INTELLIGENCE_PROVIDER_ID
-    );
+    } else {
+        "local"
+    };
+    assert_eq!(handy.post_process_provider_id, expected);
 }
 
 #[test]
@@ -874,10 +881,14 @@ fn loopback_detection() {
     }
 }
 
+#[cfg(target_os = "macos")]
 #[test]
 fn handy_overlay_is_turned_off_now_that_the_bar_replaces_it() {
     // S-03: the fork's Flow Bar replaces Handy's overlay.
-    const { assert!(HANDY_OVERLAY_REPLACED) };
+    #[cfg(target_os = "macos")]
+    const {
+        assert!(HANDY_OVERLAY_REPLACED)
+    };
     let mut handy = fresh_handy();
     handy.overlay_style = crate::settings::OverlayStyle::Minimal;
     let mut fork = ForkSettings::default();

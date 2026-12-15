@@ -26,7 +26,9 @@ import { Dialog } from "../ui/Dialog";
 import { commands, type HealthStatus } from "../bindings";
 import { FORK_NAMESPACE } from "../i18n";
 import { Button } from "../ui";
+import { isLinuxPlatform } from "./hotkeys/model";
 import { useShortcutHealth } from "./shortcutHealth";
+import { useForkSettings } from "./useForkSettings";
 
 type StatusKey = "healthy" | "lost" | "recovering" | "needsRelaunch";
 
@@ -87,12 +89,15 @@ export function FixShortcutSheet() {
   const status = useShortcutHealth((s) => s.status);
   const close = useShortcutHealth((s) => s.closeSheet);
   const recheck = useShortcutHealth((s) => s.recheck);
+  const { setSetting } = useForkSettings();
   const [resetFailed, setResetFailed] = useState(false);
+  const [compositorModeFailed, setCompositorModeFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const openRef = useRef<HTMLButtonElement>(null);
   const resetTitleId = useId();
   const key = statusKey(status);
   const permission = status?.reason !== "tap_stopped";
+  const linux = isLinuxPlatform();
 
   const run = async (action: () => Promise<unknown>) => {
     setBusy(true);
@@ -172,63 +177,127 @@ export function FixShortcutSheet() {
             {t("shortcutHealth.sheet.relaunch")}
           </Button>
         )}
-        <AccessibilityPicture />
-        <section className="flex flex-col gap-2">
-          <h3 className="text-[14px] font-semibold">
-            {t("shortcutHealth.sheet.stepsTitle")}
-          </h3>
-          <ol className="flex list-decimal flex-col gap-1 ps-5 text-[13px] leading-5 text-(--wb-ink-2)">
-            <li>{t("shortcutHealth.sheet.step1")}</li>
-            <li>{t("shortcutHealth.sheet.step2")}</li>
-            <li>{t("shortcutHealth.sheet.step3")}</li>
-          </ol>
-          <div>
-            <Button
-              ref={openRef}
-              variant="primary"
-              onClick={() => void commands.forkShortcutOpenAccessibility()}
-              data-testid="wb-fix-open-settings"
-            >
-              {t("shortcutHealth.sheet.openSettings")}
-            </Button>
-          </div>
-        </section>
-        <section
-          aria-labelledby={resetTitleId}
-          className="flex flex-col gap-2 border-t border-(--wb-line) pt-4"
-        >
-          <h3 id={resetTitleId} className="text-[14px] font-semibold">
-            {t("shortcutHealth.sheet.resetTitle")}
-          </h3>
-          <p className="text-[13px] leading-5 text-(--wb-ink-2)">
-            {t("shortcutHealth.sheet.resetBody")}
-          </p>
-          <ol className="flex list-decimal flex-col gap-1 ps-5 text-[13px] leading-5 text-(--wb-ink-2)">
-            <li>{t("shortcutHealth.sheet.resetStep1")}</li>
-            <li>{t("shortcutHealth.sheet.resetStep2")}</li>
-          </ol>
-          <div>
-            <Button
-              onClick={() => void reset()}
-              disabled={busy}
-              data-testid="wb-fix-reset"
-            >
-              {busy && (
-                <Loader2 size={14} className="animate-spin" aria-hidden />
+        {!linux && <AccessibilityPicture />}
+        {linux ? (
+          <>
+            <section className="flex flex-col gap-2">
+              <h3 className="text-[14px] font-semibold">
+                {t("shortcutHealth.sheet.linuxCompositorTitle")}
+              </h3>
+              <p className="text-[13px] leading-5 text-(--wb-ink-2)">
+                {t("shortcutHealth.sheet.linuxCompositorBody")}
+              </p>
+              <code className="rounded-(--wb-radius-sm) border border-(--wb-line) bg-(--wb-surface-tint) px-3 py-2 font-mono text-[12px] text-(--wb-ink) select-all">
+                {"wispr-bro --toggle-transcription"}
+              </code>
+              <div>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() =>
+                    void run(async () => {
+                      setCompositorModeFailed(false);
+                      const result = await setSetting(
+                        "shortcuts_mode",
+                        "compositor_cli",
+                      );
+                      if (result.status === "error") {
+                        setCompositorModeFailed(true);
+                        return;
+                      }
+                      await useShortcutHealth.getState().refresh();
+                      close();
+                    })
+                  }
+                  data-testid="wb-fix-use-compositor-cli"
+                >
+                  {t(
+                    "settingsModal.hotkeys.linuxBackend.options.compositor_cli",
+                  )}
+                </Button>
+              </div>
+              {compositorModeFailed && (
+                <p
+                  role="alert"
+                  className="text-[13px] leading-5 text-(--wb-danger)"
+                >
+                  {t("settingsModal.hotkeys.saveFailed")}
+                </p>
               )}
-              {t("shortcutHealth.sheet.reset")}
-            </Button>
-          </div>
-          {resetFailed && (
-            <p
-              role="alert"
-              data-testid="wb-fix-reset-failed"
-              className="text-[13px] leading-5 text-(--wb-ink)"
+            </section>
+            <section className="flex flex-col gap-2 border-t border-(--wb-line) pt-4">
+              <h3 className="text-[14px] font-semibold">
+                {t("shortcutHealth.sheet.linuxInputTitle")}
+              </h3>
+              <p className="text-[13px] leading-5 text-(--wb-ink-2)">
+                {t("shortcutHealth.sheet.linuxInputBody")}
+              </p>
+              <code className="rounded-(--wb-radius-sm) border border-(--wb-line) bg-(--wb-surface-tint) px-3 py-2 font-mono text-[12px] text-(--wb-ink) select-all">
+                {"sudo usermod -aG input $USER"}
+              </code>
+            </section>
+          </>
+        ) : (
+          <>
+            <section className="flex flex-col gap-2">
+              <h3 className="text-[14px] font-semibold">
+                {t("shortcutHealth.sheet.stepsTitle")}
+              </h3>
+              <ol className="flex list-decimal flex-col gap-1 ps-5 text-[13px] leading-5 text-(--wb-ink-2)">
+                <li>{t("shortcutHealth.sheet.step1")}</li>
+                <li>{t("shortcutHealth.sheet.step2")}</li>
+                <li>{t("shortcutHealth.sheet.step3")}</li>
+              </ol>
+              <div>
+                <Button
+                  ref={openRef}
+                  variant="primary"
+                  onClick={() => void commands.forkShortcutOpenAccessibility()}
+                  data-testid="wb-fix-open-settings"
+                >
+                  {t("shortcutHealth.sheet.openSettings")}
+                </Button>
+              </div>
+            </section>
+            <section
+              aria-labelledby={resetTitleId}
+              className="flex flex-col gap-2 border-t border-(--wb-line) pt-4"
             >
-              {t("shortcutHealth.sheet.resetFailed")}
-            </p>
-          )}
-        </section>
+              <h3 id={resetTitleId} className="text-[14px] font-semibold">
+                {t("shortcutHealth.sheet.resetTitle")}
+              </h3>
+              <p className="text-[13px] leading-5 text-(--wb-ink-2)">
+                {t("shortcutHealth.sheet.resetBody")}
+              </p>
+              <ol className="flex list-decimal flex-col gap-1 ps-5 text-[13px] leading-5 text-(--wb-ink-2)">
+                <li>{t("shortcutHealth.sheet.resetStep1")}</li>
+                <li>{t("shortcutHealth.sheet.resetStep2")}</li>
+              </ol>
+              <div>
+                <Button
+                  onClick={() => void reset()}
+                  disabled={busy}
+                  data-testid="wb-fix-reset"
+                >
+                  {busy && (
+                    <Loader2 size={14} className="animate-spin" aria-hidden />
+                  )}
+                  {t("shortcutHealth.sheet.reset")}
+                </Button>
+              </div>
+              {resetFailed && (
+                <p
+                  role="alert"
+                  data-testid="wb-fix-reset-failed"
+                  className="text-[13px] leading-5 text-(--wb-ink)"
+                >
+                  {t("shortcutHealth.sheet.resetFailed")}
+                </p>
+              )}
+            </section>
+          </>
+        )}
       </div>
     </Dialog>
   );

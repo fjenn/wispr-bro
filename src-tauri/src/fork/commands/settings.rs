@@ -81,6 +81,9 @@ pub fn fork_set_setting<R: ForkRuntime>(
         }
         crate::fork::shortcut::reload(&app);
     }
+    if key == "shortcuts_mode" {
+        crate::fork::shortcut::on_linux_shortcuts_mode_changed(&app, next.shortcuts_mode);
+    }
     #[cfg(target_os = "macos")]
     if key == "show_in_dock" {
         let policy = if next.show_in_dock || !tray_visible(&app) {

@@ -419,7 +419,24 @@
         "cancel": "ביטול",
         "close": "חזרה",
         "secure": "לא ניתן לקלוט קיצור כשהקלט המאובטח פעיל. צא משדה הסיסמה או כבה את ההזנה המאובטחת מהמקלדת, ואז נסה שוב.",
-        "failed": "לא ניתן להתחיל לקלוט קיצור. בדוק את הרשאת הנגישות ונסה שוב."
+        "failed": "לא ניתן להתחיל לקלוט קיצור. בדוק את הרשאת הנגישות ונסה שוב.",
+        "portalConfigure": "הגדרה במנהל החלונות",
+        "portalHint": "קיצורי הדרך נרשמים בפורטל GlobalShortcuts של שולחן העבודה ופועלים בכל חלונות Wayland ללא הרשאה לקבוצת input.",
+        "compositorCliTitle": "הגדרה בתצורת {{compositor}}",
+        "compositorCliHelp": "יש להוסיף את המקש הזה לתצורת מנהל החלונות כדי להפעיל את Wispr Bro בלי האזנה למקשים ברקע.",
+        "compositorCliUnsupported": "לפעולה הזו אין דגל CLI עצמאי. יש לעבור לפורטל XDG או למצב evdev, או להשתמש ב-Flow Bar.",
+        "copyCommand": "העתקת הפקודה",
+        "copiedCommand": "Copied"
+      },
+      "linuxBackend": {
+        "label": "מנגנון קיצורי הדרך של Linux",
+        "hint": "פעיל: {{active}} ({{compositor}}). מצב אוטומטי בוחר בפורטל XDG, אחריו evdev ‏(/dev/input), אחריו X11 ולבסוף CLI של מנהל החלונות.",
+        "options": {
+          "auto": "אוטומטי (Portal → evdev → X11 → CLI)",
+          "portal": "XDG Desktop Portal (Wayland)",
+          "evdev": "evdev (קבוצת /dev/input)",
+          "compositor_cli": "CLI של מנהל החלונות (קישור ידני)"
+        }
       },
       "actions": {
         "dictate": "החזק כדי לדבר",
@@ -2248,6 +2265,7 @@
       "title": "בדוק את הקיצור",
       "instruction": "לחץ והחזק את מקש fn‏ (🌐) במקלדת. המקש למטה נדלק כל עוד אתה מחזיק אותו.",
       "fallbackInstruction": "לחץ והחזק את Control ו-Option יחד. המקשים למטה נדלקים כל עוד אתה מחזיק אותם.",
+      "fallbackInstructionLinux": "יש ללחוץ ולהחזיק את קיצור הדרך שהוגדר להכתבה. המקשים למטה יידלקו כל עוד הוא מוחזק.",
       "unboundInstruction": "לא הוגדר קיצור להכתבה. השתמש ב\"ערוך קיצור\" כדי לבחור אחד.",
       "keyLabel": "מקש fn",
       "fallbackKeyLabel": "Control ו-Option",
@@ -2264,6 +2282,7 @@
           "choice": "Wispr Bro לא רואה הקשות מקשים",
           "title": "Wispr Bro עדיין לא רואה הקשות מקשים",
           "body": "בדרך כלל זה אומר שהנגישות לא מופעלת עבור Wispr Bro. הפעל אותה בהגדרות המערכת, ואז חזור והקש \"נסה שוב\".",
+          "bodyLinux": "ב-Linux, קיצורי דרך גלובליים קוראים מקשים דרך ‎/dev/input. יש להוסיף את המשתמש לקבוצת input (`sudo usermod -aG input $USER`), להתנתק ולהתחבר מחדש ואז ללחוץ על „נסה שוב”.",
           "action": "פתח את הגדרות הנגישות"
         },
         "secure_input": {
@@ -2455,6 +2474,10 @@
       "checkAgain": "בדוק שוב",
       "relaunch": "הפעל מחדש כדי לסיים",
       "close": "סגור",
+      "linuxCompositorTitle": "אפשרות 1: הגדרת קיצור דרך בשולחן העבודה (מומלץ ב-Wayland)",
+      "linuxCompositorBody": "יש להגדיר מקש בשולחן העבודה או במנהל החלונות (Hyprland, Sway, GNOME, KDE) להפעלה ולעצירה של הכתבה ללא הרשאות נוספות:",
+      "linuxInputTitle": "אפשרות 2: הפעלת קיצורי דרך גלובליים מובנים",
+      "linuxInputBody": "כדי ש-Wispr Bro יאזין לקיצורי דרך ישירות דרך ‎/dev/input, יש להוסיף את המשתמש לקבוצת input, ואז להתנתק ולהתחבר מחדש:",
       "status": {
         "healthy": "הקיצור שלך עובד.",
         "lost": "עדיין לא עובד",
@@ -3291,6 +3314,48 @@
         "update_this": "עדכן את Wispr Bro ב-Mac הזה: ה-iPhone מריץ גרסת סנכרון חדשה יותר. אחר כך בצע התאמה שוב.",
         "version": "ל-Wispr Bro ב-Mac וב-iPhone יש גרסאות שונות. עדכן את שניהם ובצע התאמה שוב.",
         "failed": "ההתאמה לא הושלמה. התחל שוב ב-iPhone מ״מצא את ה-Mac שלי״."
+      }
+    }
+  },
+  "linux": {
+    "overrides": {
+      "history": {
+        "empty": {
+          "body": "יש להחזיק את קיצור ההכתבה שלך בכל יישום ולהתחיל לדבר. כל ההכתבות נשמרות כאן, במחשב הזה."
+        }
+      },
+      "home": {
+        "cards": {
+          "dictateQuietly": {
+            "body": "יש להחזיק את קיצור ההכתבה שלך בכל יישום, לומר מה לכתוב ולשחרר. {{appName}} יכניס טקסט נקי במקום שבו נמצא הסמן."
+          }
+        },
+        "nameEditor": {
+          "hint": "Shown only on this computer."
+        }
+      },
+      "settingsModal": {
+        "hotkeys": {
+          "secureInputHelp": "קיצורי דרך גלובליים משתמשים ב-XDG Desktop Portal ב-Wayland, ב-evdev ‏(/dev/input), ב-X11 או בקישורי CLI של מנהל החלונות."
+        },
+        "privacy": {
+          "promise": {
+            "local": "Your dictation and data stay on this computer."
+          }
+        }
+      },
+      "insights": {
+        "voice": {
+          "footnote_one": "Worked out on this computer from your latest dictation. Nothing leaves your computer.",
+          "footnote_two": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer.",
+          "footnote_other": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer."
+        }
+      },
+      "shortcutHealth": {
+        "sheet": {
+          "introPermission": "Wispr Bro עדיין לא יכול לקרוא את ‎/dev/input. יש להשתמש בקיצור הדרך של שולחן העבודה להפעלת `wispr-bro --toggle-transcription` או להעניק גישה לקבוצת input למטה.",
+          "introStopped": "מקלדת Wispr Bro אינה פועלת. יש להשתמש בקיצור הדרך של שולחן העבודה להפעלת `wispr-bro --toggle-transcription` או להעניק גישה לקבוצת input למטה."
+        }
       }
     }
   },

@@ -422,7 +422,24 @@
         "cancel": "إلغاء",
         "close": "رجوع",
         "secure": "لا يمكن التقاط الاختصار ما دام الإدخال الآمن مفعّلًا. اخرج من حقل كلمة السر أو أوقف الإدخال الآمن من لوحة المفاتيح، ثم حاول مرة أخرى.",
-        "failed": "تعذّر بدء التقاط الاختصار. تحقق من إذن تسهيلات الاستخدام وحاول مرة أخرى."
+        "failed": "تعذّر بدء التقاط الاختصار. تحقق من إذن تسهيلات الاستخدام وحاول مرة أخرى.",
+        "portalConfigure": "Configure in compositor",
+        "portalHint": "Shortcuts register through your desktop's GlobalShortcuts portal so they work across Wayland windows without input group permissions.",
+        "compositorCliTitle": "Bind in {{compositor}} config",
+        "compositorCliHelp": "Add this binding to your compositor config to trigger Wispr Bro without background key listeners.",
+        "compositorCliUnsupported": "This action does not have a standalone CLI flag. Switch to XDG Portal or evdev mode, or use the Flow Bar.",
+        "copyCommand": "Copy command",
+        "copiedCommand": "Copied"
+      },
+      "linuxBackend": {
+        "label": "Linux shortcut backend",
+        "hint": "Active: {{active}} ({{compositor}}). Auto selects XDG Portal, then evdev (/dev/input), then X11, then Compositor CLI.",
+        "options": {
+          "auto": "Auto (Portal → evdev → X11 → CLI)",
+          "portal": "XDG Desktop Portal (Wayland)",
+          "evdev": "evdev (/dev/input group)",
+          "compositor_cli": "Compositor CLI (manual keybind)"
+        }
       },
       "actions": {
         "dictate": "اضغط مطولًا للتحدث",
@@ -2488,6 +2505,7 @@
       "title": "اختبر الاختصار",
       "instruction": "اضغط مطولًا على مفتاح fn ‏(🌐) في لوحة المفاتيح. يضيء المفتاح أدناه ما دمت تضغط عليه.",
       "fallbackInstruction": "اضغط مطولًا على Control وOption معًا. تضيء المفاتيح أدناه ما دمت تضغط عليها.",
+      "fallbackInstructionLinux": "Press and hold Ctrl and Alt together. The keys below light up while you hold them.",
       "unboundInstruction": "لم يُعيَّن اختصار للإملاء. استخدم «تعديل الاختصار» لاختيار واحد.",
       "keyLabel": "مفتاح fn",
       "fallbackKeyLabel": "Control وOption",
@@ -2504,6 +2522,7 @@
           "choice": "لا يرى Wispr Bro ضغطات المفاتيح",
           "title": "لا يرى Wispr Bro ضغطات المفاتيح بعد",
           "body": "يعني هذا عادةً أن تسهيلات الاستخدام غير مفعّلة لـ Wispr Bro. فعّلها في إعدادات النظام، ثم عد واضغط «إعادة المحاولة».",
+          "bodyLinux": "On Linux, global shortcuts read from /dev/input. Add your user to the input group (`sudo usermod -aG input $USER`), log out and back in, then press Try again.",
           "action": "فتح إعدادات تسهيلات الاستخدام"
         },
         "secure_input": {
@@ -2731,6 +2750,10 @@
       "checkAgain": "التحقق مرة أخرى",
       "relaunch": "إعادة التشغيل للإنهاء",
       "close": "إغلاق",
+      "linuxCompositorTitle": "Option 1: Bind a desktop shortcut (recommended on Wayland)",
+      "linuxCompositorBody": "Bind any key in your desktop or window manager (Hyprland, Sway, GNOME, KDE) to toggle dictation without extra permissions:",
+      "linuxInputTitle": "Option 2: Enable built-in global shortcuts",
+      "linuxInputBody": "To let Wispr Bro listen for shortcuts directly from /dev/input, add your user to the input group, then log out and back in:",
       "status": {
         "healthy": "الاختصار يعمل.",
         "lost": "لا يعمل بعد",
@@ -3606,6 +3629,51 @@
         "update_this": "حدّث Wispr Bro على جهاز Mac هذا: جهاز iPhone يشغّل إصدار مزامنة أحدث. ثم أقرن مجددًا.",
         "version": "يعمل Wispr Bro على Mac وعلى iPhone بإصدارين مختلفين. حدّث كليهما، ثم أقرن مجددًا.",
         "failed": "لم يكتمل الإقران. ابدأ من جديد على iPhone من «البحث عن Mac»."
+      }
+    }
+  },
+  "linux": {
+    "overrides": {
+      "history": {
+        "empty": {
+          "body": "Hold Ctrl + Alt in any app and start talking. Every dictation is kept here, on this computer."
+        }
+      },
+      "home": {
+        "cards": {
+          "dictateQuietly": {
+            "body": "Hold Ctrl + Alt in any app, say what you want to write and let go. {{appName}} puts clean text where your cursor is."
+          }
+        },
+        "nameEditor": {
+          "hint": "Shown only on this computer."
+        }
+      },
+      "settingsModal": {
+        "hotkeys": {
+          "secureInputHelp": "Global shortcuts use the XDG Desktop Portal on Wayland, /dev/input (evdev), X11, or compositor CLI binds."
+        },
+        "privacy": {
+          "promise": {
+            "local": "Your dictation and data stay on this computer."
+          }
+        }
+      },
+      "insights": {
+        "voice": {
+          "footnote_zero": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer.",
+          "footnote_one": "Worked out on this computer from your latest dictation. Nothing leaves your computer.",
+          "footnote_two": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer.",
+          "footnote_few": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer.",
+          "footnote_many": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer.",
+          "footnote_other": "Worked out on this computer from your latest {{count, number}} dictations. Nothing leaves your computer."
+        }
+      },
+      "shortcutHealth": {
+        "sheet": {
+          "introPermission": "Wispr Bro cannot read /dev/input yet. Use your desktop shortcut to run wispr-bro --toggle-transcription, or grant input group access below.",
+          "introStopped": "Wispr Bro's keyboard listener is not running. Use your desktop shortcut to run wispr-bro --toggle-transcription, or grant input group access below."
+        }
       }
     }
   },

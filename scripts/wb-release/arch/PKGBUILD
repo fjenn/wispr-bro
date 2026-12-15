@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Maintainer: Cid <cid@example.com>
+pkgname=wispr-bro-git
+pkgver=1.0.0.alpha.11
+pkgrel=1
+pkgdesc="Local, private speech-to-text dictation for Linux (fork of Handy)"
+arch=('x86_64' 'aarch64')
+url="https://github.com/Cid-oe/wispr-bro"
+license=('GPL-3.0-or-later')
+depends=(
+  'gtk3'
+  'webkit2gtk-4.1'
+  'gtk-layer-shell'
+  'libayatana-appindicator'
+  'alsa-lib'
+  'openblas'
+  'openssl-3'
+  'vulkan-icd-loader'
+)
+optdepends=(
+  'wl-clipboard: Wayland clipboard support (wl-copy)'
+  'wtype: Wayland synthetic key paste on wlroots/Hyprland'
+  'ydotool: Wayland synthetic key paste fallback (GNOME/KDE)'
+  'xdotool: X11 synthetic key paste'
+)
+makedepends=(
+  'rust'
+  'cargo'
+  'bun'
+  'cmake'
+  'vulkan-headers'
+  'shaderc'
+  'pkgconf'
+)
+provides=('wispr-bro')
+conflicts=('wispr-bro')
+source=()
+
+_repo_root="${WB_REPO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
+
+build() {
+  cd "${_repo_root}"
+  export OPENSSL_LIB_DIR=/usr/lib/openssl-3
+  export OPENSSL_INCLUDE_DIR=/usr/include/openssl-3
+  bun install --frozen-lockfile
+  ./ci/llama-server/build.sh --if-missing
+  bunx tauri build --config src-tauri/tauri.fork.conf.json --no-bundle
+}
+
+package() {
+  cd "${_repo_root}"
+  local triple
+  triple="$(rustc -vV | awk '/^host:/ {print $2}')"
+
+  install -Dm755 "src-tauri/target/release/wispr-bro" "${pkgdir}/usr/bin/wispr-bro"
+  install -Dm755 "src-tauri/target/wb-sidecar/llama-server-${triple}" "${pkgdir}/usr/bin/llama-server"
+
+  install -dm755 "${pkgdir}/usr/lib/Handy"
+  cp -a src-tauri/transcribe-libs/* "${pkgdir}/usr/lib/Handy/"
+
+  install -dm755 "${pkgdir}/usr/lib/Handy/resources"
+  cp -a src-tauri/resources/* "${pkgdir}/usr/lib/Handy/resources/"
+
+  install -Dm644 "scripts/wb-release/arch/wispr-bro.desktop" \
+    "${pkgdir}/usr/share/applications/com.wisprbro.desktop.desktop"
+  install -Dm644 "src-tauri/icons-fork/128x128.png" \
+    "${pkgdir}/usr/share/icons/hicolor/128x128/apps/wispr-bro.png"
+  install -Dm644 "src-tauri/icons-fork/128x128@2x.png" \
+    "${pkgdir}/usr/share/icons/hicolor/256x256/apps/wispr-bro.png"
+  install -Dm644 "src-tauri/icons-fork/32x32.png" \
+    "${pkgdir}/usr/share/icons/hicolor/32x32/apps/wispr-bro.png"
+}

@@ -13,6 +13,7 @@
  */
 import type { i18n as I18n } from "i18next";
 import { isIos } from "./ios/platform";
+import { isLinuxPlatform } from "./settings/hotkeys/model";
 
 export const FORK_NAMESPACE = "fork";
 
@@ -49,6 +50,21 @@ export function registerForkI18n(i18n: I18n): void {
     if (ios.overrides) {
       for (const lng of Object.keys(forkResources)) {
         i18n.addResourceBundle(lng, FORK_NAMESPACE, ios.overrides, true, true);
+      }
+    }
+  } else if (isLinuxPlatform()) {
+    const linux = (forkResources.en?.linux ?? {}) as {
+      overrides?: ForkResource;
+    };
+    if (linux.overrides) {
+      for (const lng of Object.keys(forkResources)) {
+        i18n.addResourceBundle(
+          lng,
+          FORK_NAMESPACE,
+          linux.overrides,
+          true,
+          true,
+        );
       }
     }
   }

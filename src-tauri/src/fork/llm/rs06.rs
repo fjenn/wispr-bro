@@ -29,6 +29,7 @@ fn env_path(k: &str) -> Option<PathBuf> {
 }
 
 /// (phys_footprint, resident) of a pid, bytes.
+#[cfg(target_os = "macos")]
 fn footprint(pid: i32) -> Option<(u64, u64)> {
     let mut info: libc::rusage_info_v4 = unsafe { std::mem::zeroed() };
     // SAFETY: the buffer is a rusage_info_v4 as flavor V4 requires.
@@ -40,6 +41,11 @@ fn footprint(pid: i32) -> Option<(u64, u64)> {
         )
     };
     (rc == 0).then_some((info.ri_phys_footprint, info.ri_resident_size))
+}
+
+#[cfg(not(target_os = "macos"))]
+fn footprint(_pid: i32) -> Option<(u64, u64)> {
+    None
 }
 
 /// Samples a pid every 100 ms; returns the peaks when stopped.
